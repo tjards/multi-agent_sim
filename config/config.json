@@ -12,7 +12,7 @@
         "dimens": 2,
         "verbose": 1,
         "system": "swarm",
-        "strategy": "pinning_lattice",
+        "strategy": "shepherding",
         "random_seed": 41,
         "f": 0,
         "experimental_save": false,
@@ -20,7 +20,7 @@
     },
     "agents": {
         "nAgents": 7,
-        "dynamics": "double_integrator",
+        "dynamics": "double integrator",
         "rAgents": 0.5,
         "iSpread": 40,
         "init_conditions": "random",

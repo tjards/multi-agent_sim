@@ -5,7 +5,7 @@ Created on Mon Sep  4 15:31:52 2023
 
 @author: tjards
 
-[ChatGPT] New version with improvements:
+New version with improvements:
     - Consolidated redundant configuration file reads.
     - Modularized parts of the update routine into helper functions.
     - Abstracted 2D vs. 3D plotting logic where possible.
