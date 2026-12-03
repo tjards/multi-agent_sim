@@ -2,7 +2,7 @@
     "strategy":                  {"type": "str",   "options": ["flocking_saber", "flocking_reynolds", "flocking_starling", "pinning_lattice", "lemniscates", "encirclement", "shepherding", "malicious_agent"]},
     "obstacle_avoidance_strategy":{"type": "str",  "options": ["flocking_saber"]},
     "system":                    {"type": "str",   "options": ["swarm"]},
-    "dynamics":                  {"type": "str",   "options": ["double integrator", "quadcopter"]},
+    "dynamics":                  {"type": "str",   "options": ["double_integrator", "quadcopter"]},
     "init_conditions":           {"type": "str",   "options": ["random", "mesh", "evenly_spaced"]},
     "pin_selection_method":      {"type": "str",   "options": ["nopins", "allpins", "degree", "degree_leafs"]},
     "dimens":                    {"type": "int",   "options": [2, 3]},
