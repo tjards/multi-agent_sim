@@ -63,7 +63,7 @@ def measure_actual_memory(config_data, n_agents, Tf):
     config_data['simulation']['dimens'] = 3
     config_data['simulation']['experimental_save'] = False
     config_data['agents']['nAgents'] = n_agents
-    config_data['agents']['dynamics'] = 'double integrator'
+    config_data['agents']['dynamics'] = 'double_integrator'
     config_data['agents']['iSpread'] = 40
     config_data['agents']['init_conditions'] = 'random'
 

@@ -33,7 +33,7 @@ class MockAgents:
         self.state = np.random.rand(6, n)
         self.centroid = np.mean(self.state[0:3, :], axis=1, keepdims=True)
         self.centroid_v = np.mean(self.state[3:6, :], axis=1, keepdims=True)
-        self.dynamics_type = 'double integrator'
+        self.dynamics_type = 'double_integrator'
 
 class MockTargets:
     def __init__(self, n):
