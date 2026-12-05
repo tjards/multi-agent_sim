@@ -1,0 +1,79 @@
+{
+  "common": {
+    "simulation":    {"Tf": 4.0, "verbose": 0, "experimental_save": false},
+    "visualization": {"plot_results": false, "animate_results": false}
+  },
+  "scenarios": {
+    "saber_3d": {
+      "description": "olfati-saber flocking, 3D",
+      "overrides": {"simulation": {"strategy": "flocking_saber", "dimens": 3}}
+    },
+    "reynolds_3d": {
+      "description": "reynolds flocking, 3D",
+      "overrides": {"simulation": {"strategy": "flocking_reynolds", "dimens": 3}}
+    },
+    "starling_3d": {
+      "description": "starling flocking, 3D",
+      "overrides": {"simulation": {"strategy": "flocking_starling", "dimens": 3}}
+    },
+    "pinning_2d": {
+      "description": "pinning lattice, 2D",
+      "overrides": {"simulation": {"strategy": "pinning_lattice", "dimens": 2}}
+    },
+    "pinning_3d": {
+      "description": "pinning lattice, 3D",
+      "overrides": {"simulation": {"strategy": "pinning_lattice", "dimens": 3}}
+    },
+    "pinning_hetero_3d": {
+      "description": "pinning lattice with heterogeneous lattice (consensus_lattice learner), 3D",
+      "overrides": {
+        "simulation": {"strategy": "pinning_lattice", "dimens": 3},
+        "planner":    {"techniques": {"pinning_lattice": {"hetero_lattice": 1}}}
+      }
+    },
+    "encirclement_3d": {
+      "description": "encirclement, 3D",
+      "overrides": {"simulation": {"strategy": "encirclement", "dimens": 3}}
+    },
+    "lemniscates_3d": {
+      "description": "lemniscates, no learning, 3D (not supported in 2D)",
+      "overrides": {"simulation": {"strategy": "lemniscates", "dimens": 3}}
+    },
+    "lemniscates_cala_3d": {
+      "description": "lemniscates with CALA learning, 3D. CALA waits counter_delay=500 steps (10 s) before learning, so Tf must exceed 10s.",
+      "overrides": {
+        "simulation": {"strategy": "lemniscates", "dimens": 3, "Tf": 15.0},
+        "planner":    {"techniques": {"lemniscates": {"learning": "CALA"}}}
+      }
+    },
+    "shepherding_2d": {
+      "description": "shepherding, 2D",
+      "overrides": {"simulation": {"strategy": "shepherding", "dimens": 2}}
+    },
+    "malicious_3d": {
+      "description": "malicious agent, 3D (not adapted for 2D)",
+      "overrides": {"simulation": {"strategy": "malicious_agent", "dimens": 3}}
+    },
+    "reynolds_obstacles_3d": {
+      "description": "reynolds flocking with 3 random obstacles, 3D, obstacle effect minor before 10s, so Tf is longer.",
+      "overrides": {
+        "simulation": {"strategy": "flocking_reynolds", "dimens": 3, "Tf": 15.0},
+        "obstacles":  {"nObs": 3}
+      }
+    },
+    "saber_quad_3d": {
+      "description": "olfati-Saber flocking with quadcopter dynamics, 3D",
+      "overrides": {
+        "simulation": {"strategy": "flocking_saber", "dimens": 3},
+        "agents":     {"dynamics": "quadcopter"}
+      }
+    },
+    "pinning_quad_3d": {
+      "description": "pinning lattice with quadcopter dynamics, 3D",
+      "overrides": {
+        "simulation": {"strategy": "pinning_lattice", "dimens": 3},
+        "agents":     {"dynamics": "quadcopter"}
+      }
+    }
+  }
+}
