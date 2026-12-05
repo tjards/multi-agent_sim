@@ -32,7 +32,7 @@ def main():
     config_data['simulation']['dimens'] = 3
     config_data['simulation']['experimental_save'] = False
     config_data['agents']['nAgents'] = 13
-    config_data['agents']['dynamics'] = 'double integrator'
+    config_data['agents']['dynamics'] = 'double_integrator'
 
     temp_path = os.path.join(os.path.dirname(__file__), '..', 'config', '_visual_config.json')
     with open(temp_path, 'w') as f:

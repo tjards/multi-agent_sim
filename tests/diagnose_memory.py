@@ -33,7 +33,7 @@ def main():
     base['simulation']['dimens'] = 3
     base['simulation']['experimental_save'] = False
     base['agents']['nAgents'] = n
-    base['agents']['dynamics'] = 'double integrator'
+    base['agents']['dynamics'] = 'double_integrator'
     base['agents']['iSpread'] = 40
     base['agents']['init_conditions'] = 'random'
 
