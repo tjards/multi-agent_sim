@@ -21,8 +21,11 @@ The repo has gotten a bit out of control. Time to cleanup.
 - also moved allowable configs into into its own folder
 - runs well with  python -m pytest tests -v 
 
+### Getting rid of old learning code
 
-
+- 261206_learner_cleanup
+- created a tag: pre-learner-cleanup
+- git rm learner/QL_learning_lattice.py learner/gradient_estimator.py
 
 
 

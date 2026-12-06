@@ -51,7 +51,6 @@
             "aperature": false
         },
         "sensor_aperature": 140,
-        "learning_ctrl": null,
         "connectivity_slack": 1
     },
     "planner": {
@@ -128,8 +127,6 @@
             },
             "pinning_lattice": {
                 "hetero_lattice": 0,
-                "learning": 0,
-                "learning_grid_size": -1,
                 "flocking_method": "lennard_jones",
                 "r_max": 15,
                 "d": 10,

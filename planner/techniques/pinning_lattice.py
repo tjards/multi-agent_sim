@@ -22,8 +22,6 @@ Some default parameters:
 
     # learning parameters
     hetero_lattice      = 0     # support heterogeneous lattice size? 1 = yes (Consensus), 0 = no
-    learning            = 0     # requires heterolattice, do we want to learn lattice size? 1 = yes (QL), 0 = no
-    learning_grid_size  = -1    # grid size for learning (nominally, -1, for 10 units x 10 units)
 
     # future learning parameters default to zero for now
     #hetero_gradient     = 0     # (this doesn't work) supports heterogeneous potential functions
@@ -70,8 +68,6 @@ class Planner(BasePlanner):
         # extract pinning configs
         pinning_config =cfg.get_config(config, 'planner.techniques.pinning_lattice')
         self.hetero_lattice     = pinning_config.get('hetero_lattice', 0)
-        self.learning           = pinning_config.get('learning', 0)
-        self.learning_grid_size = pinning_config.get('learning_grid_size', -1)
         self.flocking_method    = pinning_config.get('flocking_method', 'lennard_jones')
         self.r_max              = pinning_config.get('r_max', 13)
         self.d_min              = pinning_config.get('d_min', 5)
@@ -91,13 +87,6 @@ class Planner(BasePlanner):
         self.c1_g    = pinning_config.get('c1_g', 2.0) # navigation gain, position
         self.c2_g    = pinning_config.get('c2_g', 4.472) # navigation gain, velocity
  
-        # learning requires heterolattice (in dev)
-        '''
-        if self.learning == 1 and self.hetero_lattice != 1:
-            print('Warning: learning lattice requires hetero lattice enabled to find local consensus. Enforcing.')
-            self.hetero_lattice = 1
-        '''
-
         # configure gradients for cohesion 
         flocking_options    = ['default','morse','lennard_jones','gromacs_soft_core']  # note: default is olfati-saber
         gradients_config    = cfg.get_config(config, 'planner.techniques.gradients')
@@ -126,11 +115,9 @@ class Planner(BasePlanner):
         # pull out the args 
         headings                = kwargs.get('quads_headings')
         consensus_agent         = kwargs.get('consensus_lattice') 
-        #learning_agent          = kwargs.get('learning_lattice') # in dev
         directional             = kwargs.get('directional_graph')
         A                       = self.interaction_graph #= kwargs.get('A')
-        #reward_values           = kwargs.get('reward_values') # in dev
-
+       
         # directional mode needs headings
         if directional and consensus_agent is not None:
             consensus_agent.headings = headings
@@ -139,13 +126,6 @@ class Planner(BasePlanner):
         if consensus_agent is not None and consensus_agent.d_weighted.shape[1] != states_q.shape[1]:
             raise ValueError("Error! There are ", states_q.shape[1], 'agents, but ', consensus_agent.d_weighted.shape[1], 'lattice parameters')
         
-        # execute the reinforcement learning, local case (in dev)
-        '''
-        if self.learning == 1: 
-            
-            kwargs['learning_grid_size'] = self.learning_grid_size          # consider adapting this with time
-            learning_agent.update_step(reward_values, targets, states_q, states_p, k_node, consensus_agent, **kwargs)
-        '''
         # initialize parameters
         if self.hetero_lattice == 1:
             d = consensus_agent.d_weighted[k_node, k_node]
@@ -237,21 +217,7 @@ class Planner(BasePlanner):
         if directional and kwargs.get('quads_headings') is None:
             kwargs['quads_headings'] = np.zeros((states_q.shape[1])).reshape(1,states_q.shape[1])
             #print('no headings avail, assuming 0')
-        
-        # rewards for lattice learning (in dev)
-        '''
-        if 'learning_lattice' in kwargs:
-            learning_agent  = kwargs.get('learning_lattice')
-            if learning_agent.reward_method == 'landmarks':
-                reward_values = obstacles
-            elif learning_agent.reward_method == 'connectivity':
-                reward_values_full  = kwargs.get('local_k_connectivity')
-                reward_values       = reward_values_full[k_node]
-        else:
-            reward_values = 0
-        kwargs['reward_values'] = reward_values
-        '''
-        
+                
         # initialize 
         cmd_i = np.zeros((3,states_q.shape[1]))
         

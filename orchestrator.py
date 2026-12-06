@@ -16,7 +16,6 @@ The following parameters are used to control the orchestrator:
         # allpins           = all are pins 
     criteria_table          = {'radius': True, 'aperature': False} # for graph construction 
     sensor_aperature        = 140
-    learning_ctrl           = None  # None, 'CALA' (note: CALA unverified for now)
 
 Created on Mon Jan  4 12:45:55 2021
 
@@ -65,7 +64,7 @@ def build_system(config):
         # instatiate any learning
         # -----------------------
         import learner.conductor
-        Learners = learner.conductor.initialize(Agents, config.strategy, config.learning_ctrl, config.Ts, config._data)
+        Learners = learner.conductor.initialize(Agents, config.strategy, config.Ts, config._data)
                 
     return Agents, Targets, Trajectory, Obstacles, Learners
 
