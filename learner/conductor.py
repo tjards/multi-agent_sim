@@ -66,9 +66,7 @@ def pinning_update_args(Controller, kwargs_pinning):
     # learning stuff (if applicable)
     if 'consensus_lattice' in Controller.Learners:
         kwargs_pinning['consensus_lattice'] = Controller.Learners['consensus_lattice']
-        if 'learning_lattice' in Controller.Learners:
-            kwargs_pinning['learning_lattice'] = Controller.Learners['learning_lattice']
-            
+        
     return kwargs_pinning
 
 def pinning_update_lattice(Controller):
