@@ -9,14 +9,18 @@ import sys
 import os
 import pytest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+
+# paths 
+HERE           = os.path.dirname(os.path.abspath(__file__))   
+ROOT           = os.path.join(HERE, '..', '..')               
+CONFIG_PATH    = os.path.join(ROOT, 'config', 'config.json')
+ALLOWABLE_PATH = os.path.join(HERE, 'allowable_configs.json')  
+TYPE_MAP = {"str": str, "int": int, "float": (int, float), "bool": bool}
+
+
+sys.path.insert(0, ROOT)             
 from config.config import Config, load_config
 
-# paths
-ROOT           = os.path.join(os.path.dirname(__file__), '..')
-CONFIG_PATH    = os.path.join(ROOT, 'config', 'config.json')
-ALLOWABLE_PATH = os.path.join(ROOT, 'tests', 'allowable_configs.json')
-TYPE_MAP = {"str": str, "int": int, "float": (int, float), "bool": bool}
 
 # does it even load?
 def test_load():
@@ -27,7 +31,8 @@ def test_load():
 def test_allowable_configs():
     
     config      = Config(CONFIG_PATH)
-    allowable   = json.loads(open(ALLOWABLE_PATH).read())
+    with open(ALLOWABLE_PATH) as f:
+        allowable = json.load(f)
 
     # pull the allowable configs (attribute, and the rules for it)
     for attr, rules in allowable.items():
