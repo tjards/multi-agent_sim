@@ -61,6 +61,26 @@ def sim_code_changed(tag):
     else:
         raise RuntimeError(f"git diff failed (exit {result.returncode}): {result.stderr.strip()}")
 
+# record metadata 
+def record_metadata():
+
+    # get path 
+    baselines_rel = os.path.relpath(BASELINE_DIR, REPO_ROOT) 
+
+    # log what produced this file
+
+    result = {
+        "created":    datetime.datetime.now().isoformat(timespec="seconds"),
+        "git_commit": git("rev-parse", "--short", "HEAD", text_only=True),
+        "git_dirty":  bool(git("status", "--porcelain", "--", ".", f":!{baselines_rel}", text_only=True)),
+        "python":     platform.python_version(),
+        "numpy":      np.__version__,
+        "platform":   platform.platform(),
+    }
+
+    return result 
+
+
 # --------------
 # MAIN     
 # ---------------
@@ -96,6 +116,8 @@ def main():
         with open(MANIFEST_PATH) as f:
             manifest = json.load(f)
 
+    metadata = record_metadata()
+
     # run through each scenario
     for name in names:
 
@@ -110,14 +132,9 @@ def main():
         np.savez_compressed(path, **history)
 
         # log what produced this file
-        manifest[name] = {
-            "created":    datetime.datetime.now().isoformat(timespec="seconds"),
-            "git_commit": git("rev-parse", "--short", "HEAD", text_only=True),
-            "git_dirty":  bool(git("status", "--porcelain", text_only=True)),
-            "python":     platform.python_version(),
-            "numpy":      np.__version__,
-            "platform":   platform.platform(),
-        }
+        manifest[name] = dict(metadata)
+
+
         print(f"wrote  {name:24s} ({os.path.getsize(path) / 1024:.0f} KB)")
 
     with open(MANIFEST_PATH, "w") as f:
