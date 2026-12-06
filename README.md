@@ -14,7 +14,7 @@ An open architecture multi-agent simulator for use by academic researchers. Impl
 Agents make decentralized decisions asynchronously based on local information only. There is no global plan. 
 
 Documentation:
-- Detailed project documentation is generated automatically by an LLM agent (most recently, Claude Haiku 4.5) after significant updates and pushed [here](./docs/documentation.md). 
+- Detailed project documentation is generated automatically by an LLM agent after significant updates and pushed [here](./docs/documentation.md). 
 - I also maintain rough development notes for myself [here](./docs/devnotes.md).
 
 
@@ -85,10 +85,10 @@ pip install -r requirements.txt
 
 # Operation
 
-Most parameters are centralized in `config/config.json`. Some of the learning-related parameters are still stored within the specific modules as they are in development, but these will be moved into the config in later versions. There is a small test capability you can run to verify configuration is sound:
+A fairly comprehensive test suite is provided and can be run as follows:
 
 ```bash
- pytest tests/test_configs.py -v
+python -m pytest tests -v 
 ```
 
 To run a simulation, adjust the parameters as desired and then run as follows from the root folder:
