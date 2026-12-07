@@ -26,7 +26,9 @@ The repo has gotten a bit out of control. Time to cleanup.
 - 261206_learner_cleanup
 - created a tag: pre-learner-cleanup
 - git rm learner/QL_learning_lattice.py learner/gradient_estimator.py
+- regression passed. 
 
+### 
 
 
 
