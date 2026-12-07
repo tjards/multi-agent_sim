@@ -41,9 +41,10 @@ class Config:
     # define which top-level sections to auto-extract
     HYPER_CONFIGS = ['simulation', 'agents', 'orchestrator', 'data', 'visualization']
     
-    def __init__(self, config_path):
-        
-        data = load_config(config_path)
+    def __init__(self, config_path=None, data=None):
+        if data is None:
+            data = load_config(config_path)
+
         object.__setattr__(self, '_data', data)
         object.__setattr__(self, 'config_path', config_path)
         

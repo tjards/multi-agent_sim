@@ -6,10 +6,8 @@ Runs a scenario in isolation and returns history
 import os
 import copy 
 import json
-import tempfile 
 import sys
-import subprocess
-import h5py
+import numpy as np
 
 # locations 
 HERE                = os.path.dirname(os.path.abspath(__file__))
@@ -52,68 +50,25 @@ def build_config(overrides, common):
         base = json.load(f)
     return deep_merge(deep_merge(base, common), overrides)
 
-# ----------------------    
-# helpers (likely to be slimmed later)
-# ---------------------
-
-# creates the folder layout 
-def _prepare_wdir(wdir, config):
-    # [dev]: only needed because sim hard codes rel paths, cleanup later 
-    hardcoded_paths = ["config", "data/data", "visualization/plots", "visualization/animations"]
-    for sdir in hardcoded_paths:
-        os.makedirs(os.path.join(wdir, sdir), exist_ok=True)
-    with open(os.path.join(wdir, 'config', 'config.json'), 'w') as f:
-        json.dump(config, f, indent = 2)
-
-# runs the sim process in the (temp) working directory
-def _run_sim_process(wdir, timeout):
-    # [dev]: replace with a direct in-process call once config is passed explicitly
-
-    # copy env variables, dont write junk, don't open plots
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", MPLBACKEND="Agg")
-
-    # code for the terminal 
-    code = f"import sys; sys.path.insert(0, {REPO_ROOT!r}); import main; main.run_simulation()"
-    proc = subprocess.run(
-        [sys.executable, "-c", code],   # same venv 
-        cwd=wdir,                       # child's working folder 
-        env=env,                        # env varibables 
-        capture_output=True,           # collect stdout/stderr, not print
-        text=True,                     # ...as strings
-        timeout=timeout,               # avoids infinite loops
-    )
-
-    # 0 is sucesss, else it crashed
-    if proc.returncode != 0:
-        raise RuntimeError(f"Simulation failed:\n{proc.stderr[-3000:]}")
-
-# read stuff 
-def _read_history(data_path):
-    with h5py.File(data_path, "r") as f:
-        return {key: f["History"][key][()] for key in f["History"]}
-
 
 # ----------------------
-# run the scenario 
-# ---------------------
-def run_scenario(config, timeout = 300):
+# run scenario
+# ----------------------
 
-    # start a temp folder to hold scenarios, deletes after
-    with tempfile.TemporaryDirectory(prefix = 'mas_run_') as wdir:
+# make the simulator importable 
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 
-        # make the dir
-        _prepare_wdir(wdir, config)
-        
-        # run the scenario
-        _run_sim_process(wdir, timeout)
+def run_scenario(config, timeout=None):
 
-        # read the data 
-        data_path = os.path.join(wdir, config["data"]["data_dir"], config["data"]["data_file"])
-        data = _read_history(data_path)
+    from config.config import Config   
+    import main                        
 
-        return data 
+    # TEMP, fix later: the quadcopter controller (agents/quadcopter_module/ctrl.py)
+    # changes its module-level gains when controllers are created. Reloading restores the fresh-module state each run starts from.
+    import importlib
+    import agents.quadcopter_module.ctrl as quad_ctrl
+    importlib.reload(quad_ctrl)
 
-
-
-
-
+    Database, _ = main.simulate(Config(data=config))
+    return {key: np.asarray(value) for key, value in vars(Database).items()}

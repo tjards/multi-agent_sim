@@ -28,7 +28,14 @@ The repo has gotten a bit out of control. Time to cleanup.
 - git rm learner/QL_learning_lattice.py learner/gradient_estimator.py
 - regression passed. 
 
-### 
+### Cleanup config imports
+- agents, targets, and obsctales now draw configs from main, not themeselves
+- quadcopter conditionalk important gone, now import always (cheap), but only objectify on condition
+
+
+### Harness adjust for above configs 
+- break apart physics and analysis 
+- note: bug found: Each quadcopter controller overwrites the shared att_P_gain array, so only agent 0 gets the intended yaw weight and the rest get 1.0. --> yaw_w per agent in one run: [0.1875, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
 
 
 

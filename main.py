@@ -33,24 +33,13 @@ import config.config as cfg
 #plt.style.available
 #plt.style.use('Solarize_Light2')
 
-def run_simulation():
-
-    #%% Setup Simulation
-    # ------------------
-
-    # configs
-    config_directory    = 'config/'
-    config_path         = os.path.join(config_directory, 'config.json')
-    config              = cfg.Config(config_path)
+# the main guts (physics, controllers, ... etc)
+# ---------------------------------------------
+def simulate(config):
 
     # reproducibility
     np.random.seed(config.random_seed)
     random.seed(config.random_seed)
-
-    # define data paths
-    data_directory  = config.data_dir
-    data_file       = config.data_file
-    data_file_path  = os.path.join(data_directory, data_file)
 
     #%% build the system
     # ------------------
@@ -128,7 +117,26 @@ def run_simulation():
             kwargs['quads_headings'] = Agents.quads_headings
                         
         Controller.commands(Agents.state, config.strategy, Agents.centroid, Targets.targets, Obstacles.obstacles_plus, Obstacles.walls, Trajectory.trajectory, config.dynamics, **kwargs) 
-        
+
+    return Database, Controller 
+
+# entry point: simulator + analysis
+# ----------------------------------
+def main(config_path=os.path.join('config', 'config.json')):
+
+    from data import data_manager
+
+    config = cfg.Config(config_path)
+
+    # define data paths
+    data_directory  = config.data_dir
+    data_file       = config.data_file
+    data_file_path  = os.path.join(data_directory, data_file)
+
+    # run the simulator
+    # -----------------
+    Database, Controller = simulate(config)
+
     #%% Save data
     # -----------
     if config.verbose == 1:
@@ -141,7 +149,6 @@ def run_simulation():
 
     if config.verbose == 1:
         print('done.')
-        
         
     #%% Produce plots
     # --------------
@@ -172,7 +179,7 @@ def run_simulation():
 # ------------
 if __name__ == "__main__":
 
-    run_simulation()
+    main()
 
 
 
