@@ -10,35 +10,21 @@ Created on Sun Apr 14 13:11:18 2024
 # ------------
 import numpy as np
 import copy
-import json
-import os
-
-config_path = os.path.join('config', 'config.json')
-with open(config_path, 'r') as f:
-    config_data = json.load(f)
-obstacles_config = config_data.get('obstacles', {})
-simulation_config = config_data.get('simulation', {})
-
-
-# parameters
-# ----------
-#nObs    = 1
-#manual = True
 
 # define the obstacle object
 # --------------------------
 class Obstacles:
     
-    def __init__(self, targets):
+    def __init__(self, targets, obstacles_config, dimens, strategy):
         
         # initiate attributes
         # -------------------
-        self.manual  = obstacles_config.get('manual', None)  # whether to use manual or random obstacle placement
-        self.nObs    = obstacles_config.get('nObs', None)     # number of obstacles 
-        self.vehObs  = obstacles_config.get('vehObs', None)     # include other vehicles as obstacles [0 = no, 1 = yes] 
-        self.dimens  = simulation_config.get('dimens', None)  # dimensions of the simulation (2 or 3)
-        self.tactic_type = simulation_config.get('strategy', None)  # strategy/tactic type (e.g., 'reynolds', 'potential fields', etc.)
-        self.oSpread  = obstacles_config.get('oSpread', None)     # spread of random obstacles around the target (if not manual)
+        self.manual  = obstacles_config.get('manual', None)         # whether to use manual or random obstacle placement
+        self.nObs    = obstacles_config.get('nObs', None)           # number of obstacles 
+        self.vehObs  = obstacles_config.get('vehObs', None)         # include other vehicles as obstacles [0 = no, 1 = yes] 
+        self.dimens         = dimens                                # dimensions of the simulation (2 or 3)
+        self.tactic_type    = strategy                              # strategy/tactic type (e.g., 'reynolds', 'potential fields', etc.)
+        self.oSpread        = obstacles_config.get('oSpread', None)     # spread of random obstacles around the target (if not manual)
 
         # if using reynolds, need make target an obstacle 
         if self.tactic_type == 'flocking_reynolds':
@@ -51,7 +37,7 @@ class Obstacles:
             self.nObs = 1
 
         self.obstacles = np.zeros((4,self.nObs))
-        #oSpread = 20
+  
 
 
         if self.manual:

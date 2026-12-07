@@ -56,7 +56,7 @@ def build_system(config):
         # instantiate the obstacles 
         # -------------------------
         import obstacles.obstacles as obstacles   
-        Obstacles = obstacles.Obstacles(Targets.targets)  
+        Obstacles = obstacles.Obstacles(Targets.targets, cfg.get_config(config._data, 'obstacles'), config.dimens, config.strategy)  
         
         # instatiate any learning
         # -----------------------
