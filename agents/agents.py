@@ -11,8 +11,6 @@ Created on Wed Nov 29 19:07:07 2023
 import numpy as np
 from scipy.spatial.distance import cdist
 import random 
-import json
-import os
 
 '''
 PARAMETERS:
@@ -32,41 +30,24 @@ PARAMETERS:
     vmin = -5
 '''
 
-# for the quadcopter case, I need to pull out some configs (clean up later)
-config_path = os.path.join('config', 'config.json')
-with open(config_path, 'r') as f:
-    config_data = json.load(f)
-agents_config = config_data.get('agents', None)
-simulation_config = config_data.get('simulation', None)
+# quadcopter dependencies (only used if dynamics == 'quadcopter', lightweight import tho)
+from .quadcopter_module             import config as quadcopter_config_file
+from .quadcopter_module.quad        import Quadcopter
+from .quadcopter_module.ctrl        import Control as Quadcopter_Control
+from .quadcopter_module.initQuad    import sys_params
 
-# some dependencies for quadcopter
-if agents_config.get('dynamics', None) == 'quadcopter':
-    
-    from .quadcopter_module import config as quadcopter_config_file 
-    from .quadcopter_module.quad import Quadcopter
-    from .quadcopter_module.ctrl import Control as Quadcopter_Control
-    quadcopter_config = quadcopter_config_file.config()
-
-    # extract quadcopter configs into the agent config (clean up later)
-    heading_type = quadcopter_config.heading_type
-    v_heading_adjust = quadcopter_config.v_heading_adjust
-    v_heading_saturate = quadcopter_config.v_heading_saturate
-    
-    # get gains 
-    from .quadcopter_module.ctrl import return_gains as quadcopter_gains
-    quadcopter_gains_dict = quadcopter_gains()
-
-    # get other params
-    from .quadcopter_module.initQuad import sys_params
-    quad_params = sys_params(quadcopter_config)
-    for key, value in quad_params.items():
+def quadcopter_params():
+    # physical parameters of the quadcopter 
+    params = sys_params(quadcopter_config_file.config())
+    for key, value in params.items():
         if isinstance(value, np.ndarray):
-            quad_params[key] = value.tolist()
+            params[key] = value.tolist()
+    return params
 
 
 class Agents:
     
-    def __init__(self):
+    def __init__(self, agents_config, strategy, dimens):
 
         self.nAgents            = agents_config.get('nAgents', None)
         self.rAgents            = agents_config.get('rAgents', None)
@@ -76,8 +57,16 @@ class Agents:
         self.dynamics_type      = agents_config.get('dynamics', None) # redundant, used by data manager
         self.vmax               = agents_config.get('vmax', None)
         self.vmin               = agents_config.get('vmin', None)
-        self.tactic_type        = simulation_config.get('strategy', None)
-        self.dimens             = simulation_config.get('dimens', None)
+        self.tactic_type        = strategy
+        self.dimens             = dimens
+
+        # quadcopter settings (if needed)
+        if self.dynamics == 'quadcopter':
+            self.quadcopter_config  = quadcopter_config_file.config()
+            self.heading_type       = self.quadcopter_config.heading_type
+            self.v_heading_adjust   = self.quadcopter_config.v_heading_adjust
+            self.v_heading_saturate = self.quadcopter_config.v_heading_saturate
+
         self.random_seeds       = [random.uniform(0, 2*np.pi) for _ in range(self.nAgents)] # random seeds for each agent
         
         d_sep = 10
@@ -174,7 +163,7 @@ class Agents:
             for quad_i in range(0,self.nAgents):
                 
                 # instantiate a new quadcopter
-                self.quadList.append(Quadcopter(quadcopter_config))
+                self.quadList.append(Quadcopter(self.quadcopter_config))
                 
                 # align states with corresponding agent
                 self.quadList[quad_i].state[0:3]    = self.state[0:3,quad_i]
@@ -188,7 +177,7 @@ class Agents:
                 # ---------------------
                 self.sDesList.append(np.zeros(21))
                 self.llctrlList.append(Quadcopter_Control(self.quadList[quad_i], "yaw")) # nominally, "yaw" at end
-                self.llctrlList[quad_i].controller(self.quadList[quad_i], self.sDesList[quad_i], quadcopter_config.Ts)
+                self.llctrlList[quad_i].controller(self.quadList[quad_i], self.sDesList[quad_i], self.quadcopter_config.Ts)
      
     def compute_centroid(self, points):
         # length = points.shape[0]
@@ -307,7 +296,7 @@ class Agents:
                 self.quads_headings[0,quad_i] = self.quadList[quad_i].phi
                 
                 # if pointing in direction of movement 
-                if heading_type == 0:
+                if self.heading_type == 0:
                     
                     # define unit vector ahead
                     normv = np.maximum(np.sqrt(self.quadList[quad_i].state[7]**2 + self.quadList[quad_i].state[8]**2 + self.quadList[quad_i].state[9]**2),0.00001)
@@ -318,13 +307,13 @@ class Agents:
                     # compute corresponding heading
                     heading = np.arctan2(tarv[1],tarv[0])
                     # load as setpoint (if we're moving fast enough)
-                    if normv > v_heading_adjust and normv < v_heading_saturate:
+                    if normv > self.v_heading_adjust and normv < self.v_heading_saturate:
                         self.sDesList[quad_i][14] = heading
                     else:
                         self.sDesList[quad_i][14] = self.sDesList[quad_i][14]
                 
                 # if using random number
-                elif heading_type == 1:
+                elif self.heading_type == 1:
                     
                     # set to the random seed
                     self.sDesList[quad_i][14] = self.random_seeds[quad_i]
@@ -337,14 +326,14 @@ class Agents:
                         self.random_seeds[quad_i] += 0*Ts
                     
                 # if heading to centroid
-                elif heading_type == 2:
+                elif self.heading_type == 2:
                     
                     # vector towards centroid
                     v_centroid = self.centroid[0:3].ravel() - self.quadList[quad_i].state[0:3].ravel()
                     normv = np.maximum(np.sqrt(self.quadList[quad_i].state[7]**2 + self.quadList[quad_i].state[8]**2 + self.quadList[quad_i].state[9]**2),0.00001)
                     heading = np.arctan2(v_centroid[1],v_centroid[0])
                     
-                    if normv > v_heading_adjust and normv < v_heading_saturate:
+                    if normv > self.v_heading_adjust and normv < self.v_heading_saturate:
                         self.sDesList[quad_i][14] = heading
                     else:
                         self.sDesList[quad_i][14] = self.sDesList[quad_i][14]
@@ -360,13 +349,13 @@ class Agents:
                 while Ts_lapse < Ts:
                 
                     # update the state
-                    self.quadList[quad_i].update(t+Ts_lapse, quadcopter_config.Ts, self.llctrlList[quad_i].w_cmd)
+                    self.quadList[quad_i].update(t+Ts_lapse, self.quadcopter_config.Ts, self.llctrlList[quad_i].w_cmd)
                 
                     # update the low-level control signal
-                    self.llctrlList[quad_i].controller(self.quadList[quad_i], self.sDesList[quad_i], quadcopter_config.Ts)
+                    self.llctrlList[quad_i].controller(self.quadList[quad_i], self.sDesList[quad_i], self.quadcopter_config.Ts)
                     #self.quad_w_cmd  = self.llctrlList[quad_i].w_cmd
                     
-                    Ts_lapse += quadcopter_config.Ts
+                    Ts_lapse += self.quadcopter_config.Ts
                     
                 # align states with corresponding agent
                 self.state[0:3,quad_i] = self.quadList[quad_i].state[0:3]

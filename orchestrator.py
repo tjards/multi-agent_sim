@@ -41,7 +41,7 @@ def build_system(config):
         # instantiate the agents
         # ------------------------
         import agents.agents as agents
-        Agents = agents.Agents()
+        Agents = agents.Agents(cfg.get_config(config._data, 'agents'), config.strategy, config.dimens)
 
         # instantiate the targets
         # -----------------------

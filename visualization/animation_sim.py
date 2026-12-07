@@ -39,13 +39,15 @@ with open(config_path, 'r') as config_file:
 plot_quadcopter = 1 if config_agents.get('dynamics') == 'quadcopter' else 0
 
 if plot_quadcopter:
-    # Import quad_params directly from agents module (loaded if dynamics == 'quadcopter')
+
     from agents import agents as agents_module
+    all_quad_params = agents_module.quadcopter_params()
     quad_params = {
-        "dxm": agents_module.quad_params['dxm'],
-        "dym": agents_module.quad_params['dym'],
-        "dzm": agents_module.quad_params['dzm']
+        "dxm": all_quad_params['dxm'],
+        "dym": all_quad_params['dym'],
+        "dzm": all_quad_params['dzm']
     }
+
 
 # =============================================================================
 # Plotting parameters
