@@ -32,9 +32,6 @@ import utils.swarmgraph as graphical
 import config.config as cfg
 import learner.conductor
 
-# configs
-config_loaded   = cfg.load_config('config/config.json')
-
 #%% Build the system
 # ------------------
 def build_system(config):
@@ -49,7 +46,7 @@ def build_system(config):
         # instantiate the targets
         # -----------------------
         import targets.targets as targets
-        Targets = targets.Targets(config.nAgents, config.dimens)   
+        Targets = targets.Targets(config.nAgents, config.dimens, cfg.get_config(config._data, 'targets'))   
 
         # instantiate the planner
         # -----------------------

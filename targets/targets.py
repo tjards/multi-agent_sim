@@ -11,20 +11,20 @@ Created on Sun Apr 14 13:07:31 2024
 # import stuff
 # ------------
 import numpy as np
-import json
-import os
+# import json
+# import os
 
-# Load config at module level
-config_path = os.path.join('config', 'config.json')
-with open(config_path, 'r') as f:
-    config_data = json.load(f)
-targets_config = config_data.get('targets', None)
+# # Load config at module level
+# config_path = os.path.join('config', 'config.json')
+# with open(config_path, 'r') as f:
+#     config_data = json.load(f)
+# targets_config = config_data.get('targets', None)
 
 # define the target object
 # ------------------------
 class Targets:
 
-    def __init__(self, nVeh, dimens):
+    def __init__(self, nVeh, dimens, targets_config):
         
         self.tSpeed     = targets_config.get('tSpeed', 0)       # speed of target
         self.dimens     = dimens
