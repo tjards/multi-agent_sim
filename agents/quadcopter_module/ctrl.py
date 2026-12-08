@@ -211,8 +211,10 @@ class Control:
         #self.sDesCalc = np.zeros(16)
         self.w_cmd = np.ones(4)*quad.params["w_hover"]
         self.thr_int = np.zeros(3)
+        self.att_P_gain = att_P_gain.copy() # bug fix (07Dec2026)
         if (yawType == 0):
-            att_P_gain[2] = 0
+            #att_P_gain[2] = 0
+            self.att_P_gain[2] = 0          # bug fix 
         self.setYawWeight()
         self.pos_sp    = np.zeros(3)
         self.vel_sp    = np.zeros(3)
@@ -436,7 +438,8 @@ class Control:
         self.qe = quatMultiply(inverse(quad.quat), self.qd)
 
         # Create rate setpoint from quaternion error
-        self.rate_sp = (2.0*np.sign(self.qe[0])*self.qe[1:4])*att_P_gain
+        #self.rate_sp = (2.0*np.sign(self.qe[0])*self.qe[1:4])*att_P_gain
+        self.rate_sp = (2.0*np.sign(self.qe[0])*self.qe[1:4])*self.att_P_gain # bug fix
         
         # Limit yawFF
         self.yawFF = np.clip(self.yawFF, -rateMax[2], rateMax[2])
@@ -460,9 +463,14 @@ class Control:
     def setYawWeight(self):
         
         # Calculate weight of the Yaw control gain
-        roll_pitch_gain = 0.5*(att_P_gain[0] + att_P_gain[1])
-        self.yaw_w = np.clip(att_P_gain[2]/roll_pitch_gain, 0.0, 1.0)
 
-        att_P_gain[2] = roll_pitch_gain
+        #roll_pitch_gain = 0.5*(att_P_gain[0] + att_P_gain[1])
+        roll_pitch_gain = 0.5*(self.att_P_gain[0] + self.att_P_gain[1])     # bug fix
+        
+        #self.yaw_w = np.clip(att_P_gain[2]/roll_pitch_gain, 0.0, 1.0)
+        self.yaw_w = np.clip(self.att_P_gain[2]/roll_pitch_gain, 0.0, 1.0)  # bug fix
+
+        #att_P_gain[2] = roll_pitch_gain
+        self.att_P_gain[2] = roll_pitch_gain                                # bug fix
 
     

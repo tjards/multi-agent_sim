@@ -64,11 +64,5 @@ def run_scenario(config, timeout=None):
     from config.config import Config   
     import main                        
 
-    # TEMP, fix later: the quadcopter controller (agents/quadcopter_module/ctrl.py)
-    # changes its module-level gains when controllers are created. Reloading restores the fresh-module state each run starts from.
-    import importlib
-    import agents.quadcopter_module.ctrl as quad_ctrl
-    importlib.reload(quad_ctrl)
-
     Database, _ = main.simulate(Config(data=config))
     return {key: np.asarray(value) for key, value in vars(Database).items()}
