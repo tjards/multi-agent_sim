@@ -2,7 +2,8 @@
 test if each scenario output matches the baseline under the same conditions 
 
 Fast check does some high-level filename/config checks
-Long check runs sims against baselines 
+Long check runs sims against baselines and physics
+
 
 
 '''
@@ -16,6 +17,7 @@ import numpy as np
 # imports (custom)
 from harness import BASE_CONFIG_PATH, BASELINE_DIR
 from harness import build_config, load_scenarios, run_scenario
+from physics_checks import check_physics
 
 # load common and scenarios when imported
 COMMON, SCENARIOS = load_scenarios()
@@ -98,25 +100,36 @@ def compare_hists(new, old, rtol, atol):
 @pytest.mark.parametrize("name", SCENARIOS)
 def test_match(name):
 
-    # fail a missing baseline
+    # pull out the scenario
+    config = build_config(SCENARIOS[name], COMMON)
+    new    = run_scenario(config)
+
+    # i gots problems
+    problems = []
+
+    # run physics first 
+    problems += check_physics(name, config, new)
+
+
+    # then fail a missing baseline
     path = os.path.join(BASELINE_DIR, f"{name}.npz")
+
     if not os.path.exists(path):
-        pytest.fail(
+        problems.append(
             f"no baseline for: {name} \n "
             f"create using: python tests/regression/make_baselines.py {name}"
             )
 
-    # load the baseline
-    with np.load(path) as f:
-        old = {}
-        for key in f.files:
-            old[key] = f[key]
+    else:
+        # load the baseline
+        with np.load(path) as f:
+            old = {}
+            for key in f.files:
+                old[key] = f[key]
 
-    # run the scenario fresh 
-    new = run_scenario(build_config(SCENARIOS[name], COMMON))
-
-    # compare and report all differences
-    problems = compare_hists(new, old, RTOL, ATOL)
+        # compare and report all differences
+        problems += compare_hists(new, old, RTOL, ATOL)
+    
     assert not problems, "\n".join(problems)
 
 

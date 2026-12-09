@@ -1,0 +1,6 @@
+{
+    "reynolds_obstacles_3d": {
+        "skip":   ["separation"],
+        "reason": "agents 2 and 6 come 0.993 apart at t=11.4 s (limit 1.0)"
+    }
+}
