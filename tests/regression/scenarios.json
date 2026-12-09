@@ -68,11 +68,12 @@
         "agents":     {"dynamics": "quadcopter"}
       }
     },
-    "pinning_quad_3d": {
-      "description": "pinning lattice with quadcopter dynamics, 3D",
+    "shepherding_herd_2d": {
+      "description": "10 s run, so herd members interact in all three zones",
       "overrides": {
-        "simulation": {"strategy": "pinning_lattice", "dimens": 3},
-        "agents":     {"dynamics": "quadcopter"}
+        "simulation": {"strategy": "shepherding", "dimens": 2, "Tf": 10.0},
+        "agents":     {"nAgents": 15},
+        "planner":    {"techniques": {"shepherding": {"nShepherds": 3}}}
       }
     }
   }
