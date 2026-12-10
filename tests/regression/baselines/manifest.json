@@ -103,6 +103,14 @@
     "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
     "python": "3.14.0"
   },
+  "shepherding_herd_2d": {
+    "created": "2026-12-09T18:50:57",
+    "git_commit": "202ca29",
+    "git_dirty": false,
+    "numpy": "2.4.0",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.14.0"
+  },
   "starling_3d": {
     "created": "2026-12-05T20:11:41",
     "git_commit": "0c7d80a",
