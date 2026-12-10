@@ -19,7 +19,7 @@
         "obstacle_avoidance_strategy": "flocking_saber"
     },
     "agents": {
-        "nAgents": 7,
+        "nAgents": 20,
         "dynamics": "double_integrator",
         "rAgents": 0.5,
         "iSpread": 40,
