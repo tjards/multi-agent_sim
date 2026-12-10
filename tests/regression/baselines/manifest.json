@@ -104,9 +104,9 @@
     "python": "3.14.0"
   },
   "shepherding_herd_2d": {
-    "created": "2026-12-09T19:12:00",
-    "git_commit": "30aa617",
-    "git_dirty": false,
+    "created": "2026-12-09T19:48:16",
+    "git_commit": "d11894f",
+    "git_dirty": true,
     "numpy": "2.4.0",
     "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
     "python": "3.14.0"
