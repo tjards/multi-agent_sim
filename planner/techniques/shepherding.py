@@ -7,6 +7,7 @@ Created on Tue Oct 17 20:00:12 2023
 
 Refs:
     https://royalsocietypublishing.org/doi/10.1098/rsos.230015
+    (with some minor deviations noted in the documentation)
 
 Description of parameters:
 
