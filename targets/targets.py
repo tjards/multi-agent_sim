@@ -36,9 +36,9 @@ class Targets:
                 
     def evolve(self, t):
         
-        self.targets[0,:] = 100*np.sin(self.tSpeed*t)                 # targets[0,:] + tSpeed*0.002
-        self.targets[1,:] = 100*np.sin(self.tSpeed*t)*np.cos(self.tSpeed*t)  # targets[1,:] + tSpeed*0.005
-        self.targets[2,:] = 100*np.sin(self.tSpeed*t)*np.sin(self.tSpeed*t)+15  # targets[2,:] + tSpeed*0.0005
+        self.targets[0,:] = self.initial_position[0] + 100*np.sin(self.tSpeed*t)                 # targets[0,:] + tSpeed*0.002
+        self.targets[1,:] = self.initial_position[1] + 100*np.sin(self.tSpeed*t)*np.cos(self.tSpeed*t)  # targets[1,:] + tSpeed*0.005
+        self.targets[2,:] = self.initial_position[2] + 100*np.sin(self.tSpeed*t)*np.sin(self.tSpeed*t)  # targets[2,:] + tSpeed*0.0005
         if self.dimens == 2:
             self.targets[2,:] = 0*np.sin(self.tSpeed*t)*np.sin(self.tSpeed*t)
             
