@@ -280,7 +280,11 @@ class Planner(BasePlanner):
                                
                         # orientation
                         elif outer.seps_all[outer.i,outer.j] < self.r_O:
-                            outer.cmd += self.a_O * np.divide(outer.state[3:6,outer.j]-outer.state[3:6,outer.i],np.linalg.norm(outer.state[3:6,outer.j]-outer.state[3:6,outer.i]))
+                            v_j     = outer.state[3:6,outer.j]
+                            speed_j = np.linalg.norm(v_j)
+                            if speed_j > 1e-6:
+                                outer.cmd += self.a_O * v_j / speed_j
+                            #outer.cmd += self.a_O * np.divide(outer.state[3:6,outer.j]-outer.state[3:6,outer.i],np.linalg.norm(outer.state[3:6,outer.j]-outer.state[3:6,outer.i]))
                         
                         # attraction
                         elif outer.seps_all[outer.i,outer.j] < self.r_A:
