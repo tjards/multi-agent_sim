@@ -1,5 +1,11 @@
+
+# imports (standard)
 import json
 import os
+
+# paths
+CONFIG_DIR      = os.path.dirname(os.path.abspath(__file__))
+SCHEMA_PATH     = os.path.join(CONFIG_DIR, 'schema.json') 
 
 # load configs from JSON file
 def load_config(config_path):
@@ -25,13 +31,81 @@ def get_config(configs, path):
 
     return value
 
+
+
+# validation
+# ---------- 
+
+# used to check types in the scheme (note: in python, bool is a type of int, hence the extra checks after and below)
+TYPE_CHECKS = {
+    "str":  lambda v: isinstance(v, str),
+    "int":      lambda v: isinstance(v, int)            and not isinstance(v, bool),
+    "float":    lambda v: isinstance(v, (int, float))   and not isinstance(v, bool),
+    "bool": lambda v: isinstance(v, bool),
+}
+
+
 def validate_configs(config):
 
-    if config.dimens == 2 and config.strategy == 'lemniscates':
-        raise ValueError("Lemniscate trajectories not supported in 2D. Please choose different strategy.")
+    schema      = load_config(SCHEMA_PATH)
+    problems    = [] # stores
 
-    if config.dimens == 2 and config.strategy == 'malicious_agent':
-        raise ValueError("Malicious agent not adapted for 2D yet.")
+    # types and options allowed in schema
+    # ----------------------------------
+
+    # for each value in the schema 
+    for key, rules in schema['values'].items():
+        # flag if there's no key
+        if not hasattr(config, key):
+            problems.append(f"key '{key}' missing")
+            continue
+        # pull the attribute out 
+        value = getattr(config, key)
+        # check the types
+        if not TYPE_CHECKS[rules['type']](value):
+            problems.append(f"key '{key}' should be {rules['type']}, but found {value!r}") # r returns the exact value
+        # and check the options (e.g., valid planner name,... etc)
+        elif 'options' in rules and value not in rules['options']:
+            problems.append(f"key '{key}' option {value!r} not allowed, choose from: {rules['options']}")
+
+    # techniques and their dependencies
+    # ---------------------------------
+
+    # pull the configs 
+    techniques  = config._data.get('planner', {}).get('techniques', {})
+    strategy    = getattr(config, 'strategy', None)
+    dimens      = getattr(config, 'dimens', None)
+
+    # pull the dependencies 
+    needs      = [strategy]                                                # the planner strategy 
+    needs      += [getattr(config, 'obstacle_avoidance_strategy', None)]   # the obstacle avoidance strategy 
+    needs      += schema['requires'].get(strategy, [])                     # any other explicit requirements 
+
+    # now check them
+    for need in needs:
+        if need is not None and need not in techniques:
+            problems.append(f"strategy {strategy} needs technique '{need}', add to profile")
+
+    # lemniscates is special 
+    if strategy == 'lemniscates':
+        if dimens == 2:         
+            problems.append("lemniscate trajectories not supported in 2D, as its a 3D structure")
+        lem_learn = techniques.get('lemniscates', {}).get('learning')
+        # if its anything but None
+        if lem_learn != None:
+            # check it is set to supported type (CALA)
+            if lem_learn != 'CALA':
+                problems.append(f"lemniscates learning set to {lem_learn}, only CALA supported")
+            # then check CALA is loaded
+            elif 'CALA' not in config._data.get('learner', {}):
+                problems.append('lemniscates learning requires CALA, add to profile')
+
+    # other unsupported config combos
+    if dimens == 2 and strategy == 'malicious_agent':
+        problems.append("malicious agent not adapted for 2D (yet)")
+
+    if problems:
+        raise ValueError("invalid config(s): \n  " + "\n  ".join(problems))
 
 
 
