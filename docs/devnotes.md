@@ -6,9 +6,6 @@ This document is a place for developers to collaborate on various aspects of thi
 
 Summary This project is a consolidation of numerous other smaller projects. I am starting a cleanup project, with the following goals:
 
-Updates on spring cleaning:
-- see [Spring cleaning 2026](../2026-11-cleanup/notes.md) for details
-
 Other rough notes:
 - Sim runs slowly. Vectorized the execution and store data more efficiently.
 - ~~Define a custom venv with documented deps/requirements.~~
@@ -17,9 +14,10 @@ Other rough notes:
 - Standardize RL with a base class, make applicable to all techniques.
 - ~~Standardize the planners in/out~~.
 - Store data online.
-- Make more robust to incorrect configs.
-- Build unit tests.
+~~- Make more robust to incorrect configs.~~
+~~- Build unit tests.~~
 - Build logging module. 
+- ~~support profiles~~
 
 
 
