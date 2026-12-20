@@ -1,0 +1,12 @@
+{
+    "description": "working configuration (was config/config.json)",
+    "simulation": "default",
+    "agents": "default",
+    "targets": "default",
+    "obstacles": "default",
+    "orchestrator": "default",
+    "data": "default",
+    "visualization": "default",
+    "strategy": "shepherding",
+    "obstacle_avoidance": "flocking_saber"
+}

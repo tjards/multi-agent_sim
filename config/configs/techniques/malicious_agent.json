@@ -1,0 +1,19 @@
+{
+    "d": 5,
+    "r": 7.071067811865476,
+    "cmd_min": -100,
+    "cmd_max": 100,
+    "gain_p": 1,
+    "gain_v": 0,
+    "kv": 3,
+    "ka": 1,
+    "kr": 2,
+    "kx": 2,
+    "d_bar": 3.5355339059327378,
+    "i_cont": 0.2,
+    "gamma_kp": 2,
+    "H_min": 100,
+    "mode_malicious": 1,
+    "mal_type": "collider",
+    "filter_v_gain": 50
+}

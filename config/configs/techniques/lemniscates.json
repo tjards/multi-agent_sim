@@ -1,0 +1,8 @@
+{
+    "c1_d": 1.0,
+    "c2_d": 2.0,
+    "learning": null,
+    "learning_axes": "xz",
+    "learning_coupling": true,
+    "lemni_type": 0
+}

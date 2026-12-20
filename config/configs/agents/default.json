@@ -1,0 +1,9 @@
+{
+    "nAgents": 20,
+    "dynamics": "double_integrator",
+    "rAgents": 0.5,
+    "iSpread": 40,
+    "init_conditions": "random",
+    "vmax": 5,
+    "vmin": -5
+}

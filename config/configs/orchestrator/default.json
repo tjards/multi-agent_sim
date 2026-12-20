@@ -1,0 +1,10 @@
+{
+    "pin_update_rate": 10,
+    "pin_selection_method": "degree_leafs",
+    "criteria_table": {
+        "radius": true,
+        "aperature": false
+    },
+    "sensor_aperature": 140,
+    "connectivity_slack": 1
+}

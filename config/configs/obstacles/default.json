@@ -1,0 +1,12 @@
+{
+    "nObs": 0,
+    "vehObs": 0,
+    "oSpread": 30,
+    "manual": false,
+    "manual_positions": {
+        "x": -2.4,
+        "y": 1.2,
+        "z": 25,
+        "radius": 1
+    }
+}
