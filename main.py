@@ -122,11 +122,14 @@ def simulate(config):
 
 # entry point: simulator + analysis
 # ----------------------------------
-def main(config_path=os.path.join('config', 'config.json')):
+#def main(config_path=os.path.join('config', 'config.json')):
+def main(profile='default'):
 
+    import json
     from data import data_manager
 
-    config = cfg.Config(config_path)
+    #config = cfg.Config(config_path)
+    config = cfg.Config(data=cfg.load_profile(profile))
 
     # define data paths
     data_directory  = config.data_dir
@@ -142,7 +145,12 @@ def main(config_path=os.path.join('config', 'config.json')):
     if config.verbose == 1:
         print('saving data.')
 
+    # record the flight data 
     data_manager.save_data_HDF5(Database, data_file_path)
+    # record the config 
+    with open(os.path.join(data_directory, 'config.json'), 'w') as f:     
+        json.dump(config._data, f, indent=4)
+    
     if hasattr(Controller, 'Learners'):
         for learner in Controller.Learners:
             data_manager.save_data_HDF5(Controller.Learners[learner], os.path.join(data_directory, f"data_learner_{learner}.h5"))
@@ -179,7 +187,11 @@ def main(config_path=os.path.join('config', 'config.json')):
 # ------------
 if __name__ == "__main__":
 
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description="multi-agent swarm simulator")
+    parser.add_argument('--profile', default='default',
+                        help="profile in config/profiles/ (default: default)")
+    args = parser.parse_args()
 
-
+    main(args.profile)
 

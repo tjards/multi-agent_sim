@@ -26,7 +26,8 @@ from data import data_manager
 # Configuration pulls
 # =============================================================================
 
-config_path = os.path.join("config", "config.json")
+#config_path = os.path.join("config", "config.json")
+config_path = os.path.join("data", "data", "config.json")
 with open(config_path, 'r') as config_file:
     config = json.load(config_file)
     config_agents = config['agents']

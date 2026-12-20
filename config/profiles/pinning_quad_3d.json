@@ -1,0 +1,12 @@
+{
+    "description":        "pinning lattice with quadcopter dynamics, 3D",
+    "simulation":         "default_3d",
+    "agents":             "quadcopter",
+    "targets":            "default",
+    "obstacles":          "default",
+    "orchestrator":       "default",
+    "data":               "default",
+    "visualization":      "default",
+    "strategy":           "pinning_lattice",
+    "obstacle_avoidance": "flocking_saber"
+}

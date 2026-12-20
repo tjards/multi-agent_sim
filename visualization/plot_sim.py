@@ -48,7 +48,6 @@ plot_CALA_learners = False
 # --------
 data_directory = 'data'
 data_file_path = os.path.join(data_directory, "data.h5")
-
 plots_directory = 'visualization/plots'
 #if save_plots and not os.path.exists(plots_directory):
 #    os.makedirs(plots_directory)
@@ -436,9 +435,9 @@ def plotMe(data_file_path):
     # ******************************
 
     # learners
-    config_path = os.path.join('config', 'config.json')
+    config_path = os.path.join(os.path.dirname(data_file_path), 'config.json')     
     with open(config_path, 'r') as f:
-            config_data = json.load(f)
+        config_data = json.load(f)
     planner_config = config_data.get('planner', {})
     if planner_config.get('techniques', {}).get('lemniscates', {}).get('learning', False) == 'CALA':
         plot_CALA_learners = True

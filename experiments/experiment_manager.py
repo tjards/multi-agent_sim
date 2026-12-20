@@ -13,7 +13,8 @@ from datetime import datetime
 def save_experiment():
 
     # source file paths
-    config_src = os.path.join("config", "config.json")
+    #config_src = os.path.join("config", "config.json")
+    config_src = os.path.join("data", "data", "config.json")     
     data_src   = os.path.join("data", "data", "data.h5")
     anim_src   = os.path.join("visualization", "animations", "animation.gif")
     plots_src  = os.path.join("visualization", "plots")

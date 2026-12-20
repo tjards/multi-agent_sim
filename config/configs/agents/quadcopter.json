@@ -1,0 +1,9 @@
+{
+    "nAgents": 7,
+    "dynamics": "quadcopter",
+    "rAgents": 0.5,
+    "iSpread": 10,
+    "init_conditions": "random",
+    "vmax": 5,
+    "vmin": -5
+}
