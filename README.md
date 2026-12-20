@@ -24,7 +24,11 @@ Documentation:
 ```
 ├── requirements.txt         # python package dependencies
 ├── agents/                  # agent definitions
-├── config/                  # location of configuration file
+├── config/                  # configuration
+│   ├── config.py            # assembles and validates configs 
+│   ├── schema.json          # enforces structures and types
+│   ├── profiles/            # select profile here
+│   └── configs/             # detailed configs 
 ├── data/                    # data storage
 ├── experiments/             # consolidated data, configs, plots (when flagged)
 ├── learner/                 # learning-related modules
@@ -33,6 +37,9 @@ Documentation:
 │   ├── trajectory.py        # placeholder for trajectory definitions
 │   └── techniques/          # technique definitions
 ├── targets/                 # target definitions
+├── tests/                   # test suite 
+│   ├── configs/             # validate configs 
+│   └── regression/          # compares against baselines
 ├── utils/                   # utility scripts 
 ├── venv/                    # python virtual environment
 ├── visualization/           # animations and plots
@@ -50,15 +57,16 @@ Documentation:
 ```mermaid
 %%{init: {'themeVariables': {'fontSize': '11px'}, 'flowchart': {'nodeSpacing': 20, 'rankSpacing': 30}}}%%
 flowchart TD
-    A["Entry \nmain.py"] --> C["Load configs\nconfig.json"]
+    A["Entry \nmain.py --profile [selected]"] --> C["Assemble profile configs\nconfig/config.py"]
     C --> B["Build system\norchestrator.py"]
     B --> D["Simulation loop"]
     D --> E["Evolve dynamics\nagents.py"]
     E --> F["Plan trajectory\nplanner/techniques/[selected].py"]
-    F --> G["Compute control signal\norchestrator.py"]
-    G --> H["Log data\ndata_manager.py"]
+    F --> G["Compute control\norchestrator.py"]
+    G --> H["Store data\ndata_manager.py"]
     H --> D
-    H --> I["Visualize\nanimation_sim.py\nplot_sim.py"]
+    H --> R["Save results\ndata/data/data.h5"]
+    R --> I["Visualize\nanimation_sim.py\nplot_sim.py"]
 ```
 
 # Examples
@@ -91,11 +99,13 @@ A fairly comprehensive test suite is provided and can be run as follows:
 python -m pytest tests -v 
 ```
 
-To run a simulation, adjust the parameters as desired and then run as follows from the root folder:
+To run a simulation, select the desired profile and run as follows from the root folder:
 
 ```bash
- python main.py
+python main.py --profile pinning_quad_3d 
 ```
+You may also specify custom profiles. For more information on custom profiles, see [docs](./docs/documentation.md#configuration-system). 
+
 
 # References 
 
