@@ -14,9 +14,6 @@ from numpy import pi
 from numpy.linalg import inv
 from numpy import sin, cos
 from numpy.linalg import norm
-#import utils
-#import config
-#import random 
 
 def sys_params(config):
     mB  = 1.2       # mass (kg)
@@ -146,9 +143,9 @@ def init_state(params,config, rng):
     theta0 = 0.  # rad
     psi0   = 0.  # rad
     
-    x0 = rng.py.randint(-5,5)
-    y0 = rng.py.randint(-5,5)
-    z0 = rng.py.randint(-5,5)
+    x0 = rng.integers(-5, 5, endpoint=True)
+    y0 = rng.integers(-5, 5, endpoint=True)
+    z0 = rng.integers(-5, 5, endpoint=True)
     
     
 

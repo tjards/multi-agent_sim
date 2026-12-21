@@ -37,11 +37,8 @@ import config.config as cfg
 # ---------------------------------------------
 def simulate(config):
 
-    # reproducibility
-    from utils.rng import RNG 
-    rng = RNG(config.random_seed)
-    #np.random.seed(config.random_seed)
-    #random.seed(config.random_seed)
+    # reproducibility (used by all)
+    rng = np.random.default_rng(config.random_seed)
 
     #%% build the system
     # ------------------

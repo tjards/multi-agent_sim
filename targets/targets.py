@@ -21,7 +21,7 @@ class Targets:
         self.tSpeed     = targets_config.get('tSpeed', 0)       # speed of target
         self.dimens     = dimens
         
-        self.targets = 4*(rng.np.rand(6,nVeh)-0.5)
+        self.targets = 4*(rng.random((6, nVeh))-0.5)
 
         self.initial_position = targets_config.get('initial_position', [0, 0, 15])
 

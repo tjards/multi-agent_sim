@@ -78,9 +78,9 @@ class Controller:
         # commands
         self.dimens     = config.dimens
         self.cmd        = np.zeros((3,config.nAgents))
-        self.cmd[0]     = 0.001*rng.np.rand(1,config.nAgents)-0.5      # command (x)
-        self.cmd[1]     = 0.001*rng.np.rand(1,config.nAgents)-0.5      # command (y)
-        self.cmd[2]     = 0.001*rng.np.rand(1,config.nAgents)-0.5      # command (z)
+        self.cmd[0]     = 0.001*rng.random((1, config.nAgents))-0.5      # command (x)
+        self.cmd[1]     = 0.001*rng.random((1, config.nAgents))-0.5      # command (y)
+        self.cmd[2]     = 0.001*rng.random((1, config.nAgents))-0.5      # command (z)
         if config.dimens == 2:
             self.cmd[2] = 0*self.cmd[2]
 
