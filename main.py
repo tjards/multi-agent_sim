@@ -22,7 +22,7 @@ import json
 import h5py
 import os
 from datetime import datetime
-import random
+#import random
 
 # custom packages
 import config.config as cfg
@@ -38,16 +38,18 @@ import config.config as cfg
 def simulate(config):
 
     # reproducibility
-    np.random.seed(config.random_seed)
-    random.seed(config.random_seed)
+    from utils.rng import RNG 
+    rng = RNG(config.random_seed)
+    #np.random.seed(config.random_seed)
+    #random.seed(config.random_seed)
 
     #%% build the system
     # ------------------
     import orchestrator
     import learner.conductor
 
-    Agents, Targets, Trajectory, Obstacles, Learners = orchestrator.build_system(config)    # primary components 
-    Controller = orchestrator.Controller(config, Agents.state)                              # controller (includes planners and mixers)
+    Agents, Targets, Trajectory, Obstacles, Learners = orchestrator.build_system(config, rng)    # primary components 
+    Controller = orchestrator.Controller(config, Agents.state, rng)                              # controller (includes planners and mixers)
     Controller.learning_agents(config.strategy, Learners)                                   # load learning agents
     Trajectory.load_planners(Controller.planners)                                           # link controller to trajectory 
 

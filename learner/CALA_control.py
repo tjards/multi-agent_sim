@@ -85,8 +85,9 @@ show_plots = False
 # ----------------
 class CALA:
     
-    def __init__(self, config):    
-        
+    def __init__(self, config, rng):    
+
+        self.rng = rng
         CALA_config = cfg.get_config(config, 'learner.CALA')
         agents_config = cfg.get_config(config, 'agents')
 
@@ -97,7 +98,7 @@ class CALA:
         self.action_min     = CALA_config.get('action_min', None)
         self.action_max     = CALA_config.get('action_max', None)
         self.learning_rate  = CALA_config.get('learning_rate', None)
-        self.means          = 0.75*np.random.uniform(self.action_min, self.action_max, self.num_states)    #means
+        self.means          = 0.75*self.rng.np.uniform(self.action_min, self.action_max, self.num_states)    #means
         self.variance_init   = CALA_config.get('variance_init', None)
         self.variances      = np.full(self.num_states, CALA_config.get('variance_init', None))  
         self.variance_ratio = CALA_config.get('variance_ratio', None)
@@ -110,7 +111,7 @@ class CALA:
         self.explore_persistence = CALA_config.get('explore_persistence', None) # how much to persist in exploration direction (if using)
 
         # inject non-uniform influence or bias across states (used for MAS coordination)
-        self.asymmetry  = np.random.rand(self.num_states)
+        self.asymmetry  = self.rng.np.rand(self.num_states)
         #self.asymmetry  /= np.sum(self.asymmetry)  # Normalize to sum to 1
         
         # initialize actions
@@ -127,7 +128,7 @@ class CALA:
         if self.counter_synch:    
             self.counter = np.zeros(self.num_states) - self.counter_delay 
         else:
-            self.counter = np.random.uniform(0, self.counter_max, self.num_states).astype(int) - self.counter_delay
+            self.counter = self.rng.np.uniform(0, self.counter_max, self.num_states).astype(int) - self.counter_delay
             
         # store environment variables throughout the trial
         self.reward_mode      = CALA_config.get('reward_mode', None)
@@ -295,14 +296,14 @@ class CALA:
             
             self.explore_dirs[state] = (
                 self.explore_persistence * self.explore_dirs[state] + 
-                (1 - self.explore_persistence) * np.random.normal(0, 1))
+                (1 - self.explore_persistence) * self.rng.np.normal(0, 1))
             
             action = self.means[state] + self.explore_dirs[state] * np.sqrt(self.variances[state])
 
         else:            
             
             # select action from normal distribution
-            action = np.random.normal(mean, np.sqrt(variance))
+            action = self.rng.np.normal(mean, np.sqrt(variance))
         
         # return the action, onstrained using clip()
         if self.actions_range == 'linear':

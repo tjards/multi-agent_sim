@@ -16,7 +16,7 @@ from numpy import sin, cos
 from numpy.linalg import norm
 #import utils
 #import config
-import random 
+#import random 
 
 def sys_params(config):
     mB  = 1.2       # mass (kg)
@@ -137,7 +137,7 @@ def YPRToQuat(r1, r2, r3):
     
     return q
 
-def init_state(params,config):
+def init_state(params,config, rng):
     
     x0     = 0.  # m
     y0     = 0.  # m
@@ -146,9 +146,9 @@ def init_state(params,config):
     theta0 = 0.  # rad
     psi0   = 0.  # rad
     
-    x0 = random.randint(-5,5)
-    y0 = random.randint(-5,5)
-    z0 = random.randint(-5,5)
+    x0 = rng.py.randint(-5,5)
+    y0 = rng.py.randint(-5,5)
+    z0 = rng.py.randint(-5,5)
     
     
 

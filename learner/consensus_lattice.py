@@ -14,7 +14,7 @@ and gradient descent
 # import stuff
 # ------------
 import numpy as np
-import random
+#import random
 from scipy.spatial.distance import cdist
 
 # configuration
@@ -71,7 +71,7 @@ class Consensuser:
     
     # initiate
     # --------
-    def __init__(self, params_n, hetero_lattice, d_min, d, r_max):
+    def __init__(self, params_n, hetero_lattice, d_min, d, r_max, rng):
         
         d_max = r_max - 0.5
         
@@ -85,7 +85,7 @@ class Consensuser:
         # parameters
         self.params_n   = params_n  # number of parameters
         #self.params     = [random.uniform(self.params_range[0], self.params_range[1]) for _ in range(self.params_n)] # options for these parameters
-        self.params     = [round(random.uniform(self.params_range[0], self.params_range[1]),1) for _ in range(self.params_n)] # options for these parameters
+        self.params     = [round(rng.py.uniform(self.params_range[0], self.params_range[1]),1) for _ in range(self.params_n)] # options for these parameters
         self.alpha      = 0.6 #0.5                 # (0,1)
         self.beta       = 1-self.alpha        # (0,1) # assume all equal now, but this can vary per agent (maybe, just touching)
         #self.gain_lower_bound = 1 #0.3 # for update_gradient(), weight of constraint term
@@ -109,9 +109,9 @@ class Consensuser:
                 offset = self.params[i] - mean_range 
             else:
                 offset == 0
-            self.d_min[i,:] = np.max([d_min + random.uniform(0,1)*offset, d_min])
+            self.d_min[i,:] = np.max([d_min + rng.py.uniform(0,1)*offset, d_min])
             self.d_min[i,i] = 0
-            self.d_max[i,:] = np.min([d_max + random.uniform(0,1)*offset, d_max])
+            self.d_max[i,:] = np.min([d_max + rng.py.uniform(0,1)*offset, d_max])
             self.d_max[i,i] = 0
             i+=1
         

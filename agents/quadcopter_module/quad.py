@@ -64,7 +64,7 @@ def quat2Dcm(q):
 
 class Quadcopter:
 
-    def __init__(self, config):
+    def __init__(self, config, rng):
         
         Ti = 0
         
@@ -84,7 +84,7 @@ class Quadcopter:
 
         # Initial State
         # ---------------------------
-        self.state = init_state(self.params,config)
+        self.state = init_state(self.params,config, rng)
 
         self.pos   = self.state[0:3]
         self.quat  = self.state[3:7]

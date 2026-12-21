@@ -15,7 +15,7 @@ import copy
 # --------------------------
 class Obstacles:
     
-    def __init__(self, targets, obstacles_config, dimens, strategy):
+    def __init__(self, targets, obstacles_config, dimens, strategy, rng):
         
         # initiate attributes
         # -------------------
@@ -54,11 +54,11 @@ class Obstacles:
 
             #random (comment this out if manual)
             if self.nObs != 0:
-                self.obstacles[0,:] = self.oSpread*(np.random.rand(1,self.nObs)-0.5)+targets[0,0]                   # position (x)
-                self.obstacles[1,:] = self.oSpread*(np.random.rand(1,self.nObs)-0.5)+targets[1,0]                   # position (y)
-                self.obstacles[2,:] = self.oSpread*(np.random.rand(1,self.nObs)-0.5)+targets[2,0]                  # position (z)
+                self.obstacles[0,:] = self.oSpread*(rng.np.rand(1,self.nObs)-0.5)+targets[0,0]                   # position (x)
+                self.obstacles[1,:] = self.oSpread*(rng.np.rand(1,self.nObs)-0.5)+targets[1,0]                   # position (y)
+                self.obstacles[2,:] = self.oSpread*(rng.np.rand(1,self.nObs)-0.5)+targets[2,0]                  # position (z)
                 #obstacles[2,:] = np.maximum(self.oSpread*(np.random.rand(1,self.nObs)-0.5),14)     # position (z)
-                self.obstacles[3,:] = np.random.rand(1,self.nObs)+1 # radii of obstacle(s)
+                self.obstacles[3,:] = rng.np.rand(1,self.nObs)+1 # radii of obstacle(s)
                 if self.dimens == 2:
                     self.obstacles[2,:] = 0*self.obstacles[2,:]
                 

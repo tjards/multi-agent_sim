@@ -44,6 +44,7 @@ class BasePlanner(ABC):
         # number of agents
         self.config = config 
         self.Ts = None # sample rate (will be set by controller)
+        self.rng = kwargs.get('rng')
         nAgents = cfg.get_config(config, 'agents.nAgents')
 
         # interactions

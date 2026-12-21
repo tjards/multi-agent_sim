@@ -10,7 +10,7 @@ Created on Wed Nov 29 19:07:07 2023
 # ------------
 import numpy as np
 from scipy.spatial.distance import cdist
-import random 
+#import random 
 
 '''
 PARAMETERS:
@@ -47,7 +47,7 @@ def quadcopter_params():
 
 class Agents:
     
-    def __init__(self, agents_config, strategy, dimens):
+    def __init__(self, agents_config, strategy, dimens, rng):
 
         self.nAgents            = agents_config.get('nAgents', None)
         self.rAgents            = agents_config.get('rAgents', None)
@@ -67,8 +67,9 @@ class Agents:
             self.v_heading_adjust   = self.quadcopter_config.v_heading_adjust
             self.v_heading_saturate = self.quadcopter_config.v_heading_saturate
 
-        self.random_seeds       = [random.uniform(0, 2*np.pi) for _ in range(self.nAgents)] # random seeds for each agent
-        
+        #self.random_seeds       = [random.uniform(0, 2*np.pi) for _ in range(self.nAgents)] # random seeds for each agent
+        self.random_seeds       = [rng.py.uniform(0, 2*np.pi) for _ in range(self.nAgents)] # random seeds for each agent
+
         d_sep = 10
         if self.init_conditions == 'evenly_spaced':
             self.state = np.zeros((6, self.nAgents))
@@ -88,14 +89,14 @@ class Agents:
             self.state[1, :] = positions[:, 1]  # position (y)
             
             # Assign z positions (if applicable)
-            self.state[2, :] = self.iSpread * np.random.rand(1, self.nAgents) + 15  # position (z)
+            self.state[2, :] = self.iSpread * rng.np.rand(1, self.nAgents) + 15  # position (z)
             if self.dimens == 2:
                 self.state[2, :] = 0 * self.state[2, :]
             
             # Random velocities
-            self.state[3, :] = 0.1 * np.random.rand(1, self.nAgents)  # velocity (vx)
-            self.state[4, :] = 0.1 * np.random.rand(1, self.nAgents)  # velocity (vy)
-            self.state[5, :] = 0.1 * np.random.rand(1, self.nAgents)  # velocity (vz)
+            self.state[3, :] = 0.1 * rng.np.rand(1, self.nAgents)  # velocity (vx)
+            self.state[4, :] = 0.1 * rng.np.rand(1, self.nAgents)  # velocity (vy)
+            self.state[5, :] = 0.1 * rng.np.rand(1, self.nAgents)  # velocity (vz)
             if self.dimens == 2:
                 self.state[5, :] = 0 * self.state[5, :]
             
@@ -106,16 +107,16 @@ class Agents:
         if self.init_conditions == 'random':
         
             self.state = np.zeros((6,self.nAgents))
-            self.state[0,:] = self.iSpread*(np.random.rand(1,self.nAgents)-0.5)                   # position (x)
-            self.state[1,:] = self.iSpread*(np.random.rand(1,self.nAgents)-0.5)                   # position (y)
+            self.state[0,:] = self.iSpread*(rng.np.rand(1,self.nAgents)-0.5)                   # position (x)
+            self.state[1,:] = self.iSpread*(rng.np.rand(1,self.nAgents)-0.5)                   # position (y)
             #self.state[2,:] = np.maximum((iSpread*np.random.rand(1,self.nAgents)-0.5),2)+8  # position (z)
-            self.state[2,:] = self.iSpread*np.random.rand(1,self.nAgents) + 15   # position (z)
+            self.state[2,:] = self.iSpread*rng.np.rand(1,self.nAgents) + 15   # position (z)
             if self.dimens == 2:
                 self.state[2,:] = 0*self.state[2,:]
                 
-            self.state[3,:] = 0.0001*np.random.rand(1,self.nAgents)                                                       # velocity (vx)
-            self.state[4,:] = 0.0001*np.random.rand(1,self.nAgents)                                                       # velocity (vy)
-            self.state[5,:] = 0.0001*np.random.rand(1,self.nAgents)
+            self.state[3,:] = 0.0001*rng.np.rand(1,self.nAgents)                                                       # velocity (vx)
+            self.state[4,:] = 0.0001*rng.np.rand(1,self.nAgents)                                                       # velocity (vy)
+            self.state[5,:] = 0.0001*rng.np.rand(1,self.nAgents)
             if self.dimens == 2:
                 self.state[5,:] = 0*self.state[5,:]
             
@@ -142,9 +143,9 @@ class Agents:
             self.state[1,:] = y_vals                    # position (y)
             #self.state[2,:] = np.maximum((iSpread*np.random.rand(1,self.nAgents)-0.5),2)+8  # position (z)
             self.state[2,:] = z_vals    # position (z)
-            self.state[3,:] = 0*np.random.rand(1,self.nAgents)                                                       # velocity (vx)
-            self.state[4,:] = 0*np.random.rand(1,self.nAgents)                                                       # velocity (vy)
-            self.state[5,:] = 0*np.random.rand(1,self.nAgents)                                                      # velocity (vz)
+            self.state[3,:] = 0*rng.np.rand(1,self.nAgents)                                                       # velocity (vx)
+            self.state[4,:] = 0*rng.np.rand(1,self.nAgents)                                                       # velocity (vy)
+            self.state[5,:] = 0*rng.np.rand(1,self.nAgents)                                                      # velocity (vz)
             self.centroid = self.compute_centroid(self.state[0:3,:].transpose())
             self.centroid_v = self.compute_centroid(self.state[3:6,:].transpose())
         
@@ -163,7 +164,7 @@ class Agents:
             for quad_i in range(0,self.nAgents):
                 
                 # instantiate a new quadcopter
-                self.quadList.append(Quadcopter(self.quadcopter_config))
+                self.quadList.append(Quadcopter(self.quadcopter_config, rng))
                 
                 # align states with corresponding agent
                 self.quadList[quad_i].state[0:3]    = self.state[0:3,quad_i]

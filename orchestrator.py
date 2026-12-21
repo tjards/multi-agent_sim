@@ -34,19 +34,19 @@ import learner.conductor
 
 #%% Build the system
 # ------------------
-def build_system(config):
+def build_system(config, rng):
 
     if config.system == 'swarm':
     
         # instantiate the agents
         # ------------------------
         import agents.agents as agents
-        Agents = agents.Agents(cfg.get_config(config._data, 'agents'), config.strategy, config.dimens)
+        Agents = agents.Agents(cfg.get_config(config._data, 'agents'), config.strategy, config.dimens, rng)
 
         # instantiate the targets
         # -----------------------
         import targets.targets as targets
-        Targets = targets.Targets(config.nAgents, config.dimens, cfg.get_config(config._data, 'targets'))   
+        Targets = targets.Targets(config.nAgents, config.dimens, cfg.get_config(config._data, 'targets'), rng)   
 
         # instantiate the planner
         # -----------------------
@@ -56,12 +56,12 @@ def build_system(config):
         # instantiate the obstacles 
         # -------------------------
         import obstacles.obstacles as obstacles   
-        Obstacles = obstacles.Obstacles(Targets.targets, cfg.get_config(config._data, 'obstacles'), config.dimens, config.strategy)  
+        Obstacles = obstacles.Obstacles(Targets.targets, cfg.get_config(config._data, 'obstacles'), config.dimens, config.strategy, rng)  
         
         # instatiate any learning
         # -----------------------
         import learner.conductor
-        Learners = learner.conductor.initialize(Agents, config.strategy, config.Ts, config._data)
+        Learners = learner.conductor.initialize(Agents, config.strategy, config.Ts, config._data, rng)
                 
     return Agents, Targets, Trajectory, Obstacles, Learners
 
@@ -69,7 +69,7 @@ def build_system(config):
 # -------------------
 class Controller:
     
-    def __init__(self, config, state):
+    def __init__(self, config, state, rng):
 
         # store config
         self.config = config
@@ -78,9 +78,9 @@ class Controller:
         # commands
         self.dimens     = config.dimens
         self.cmd        = np.zeros((3,config.nAgents))
-        self.cmd[0]     = 0.001*np.random.rand(1,config.nAgents)-0.5      # command (x)
-        self.cmd[1]     = 0.001*np.random.rand(1,config.nAgents)-0.5      # command (y)
-        self.cmd[2]     = 0.001*np.random.rand(1,config.nAgents)-0.5      # command (z)
+        self.cmd[0]     = 0.001*rng.np.rand(1,config.nAgents)-0.5      # command (x)
+        self.cmd[1]     = 0.001*rng.np.rand(1,config.nAgents)-0.5      # command (y)
+        self.cmd[2]     = 0.001*rng.np.rand(1,config.nAgents)-0.5      # command (z)
         if config.dimens == 2:
             self.cmd[2] = 0*self.cmd[2]
 
@@ -89,7 +89,7 @@ class Controller:
 
         # now import the planners (leverage polymorphism as much as possible)
         self.planners            = {} 
-        kwargs_init = {'states': state} 
+        kwargs_init = {'states': state, 'rng': rng} 
         import importlib
         if config.strategy == 'lemniscates':
                 from planner.techniques import encirclement 

@@ -100,7 +100,8 @@ class Planner(BasePlanner):
         # build out a random list of gradients (for mixed case)
         self.term_selected = None
         if self.flocking_method == 'mixed':
-            term_indices = np.random.randint(0, len(flocking_options), size=(1, self.nAgents))
+            #term_indices = np.random.randint(0, len(flocking_options), size=(1, self.nAgents))
+            term_indices = self.rng.np.randint(0, len(flocking_options), size=(1, self.nAgents))
             self.term_selected = [flocking_options[i] for i in term_indices.flatten()]
             print(f"Mixed flocking assignments: {self.term_selected}")
 

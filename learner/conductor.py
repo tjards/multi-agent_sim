@@ -14,7 +14,7 @@ Coordinates all learning modules. Like orchestrator does for control.
 import numpy as np
 
 
-def initialize(Agents, tactic_type, Ts, config):
+def initialize(Agents, tactic_type, Ts, config, rng):
     
     Learners = {}
     
@@ -24,7 +24,7 @@ def initialize(Agents, tactic_type, Ts, config):
         lemni_config = planner_configs.get('techniques', {}).get('lemniscates', {})
         if lemni_config.get('learning') == 'CALA':
             import learner.CALA_control as lemni_CALA
-            lemni_CALA_xz = lemni_CALA.CALA(config)
+            lemni_CALA_xz = lemni_CALA.CALA(config, rng)
             Learners['lemni_CALA_xz'] = lemni_CALA_xz
 
     # learning specific to pinning lattice
@@ -37,7 +37,7 @@ def initialize(Agents, tactic_type, Ts, config):
         if lattice_consensus == 1:
             import learner.consensus_lattice as consensus_lattice
 
-            Consensuser = consensus_lattice.Consensuser(Agents.nAgents, 1, planner_configs['d_min'], planner_configs['d'], planner_configs['r_max'])
+            Consensuser = consensus_lattice.Consensuser(Agents.nAgents, 1, planner_configs['d_min'], planner_configs['d'], planner_configs['r_max'], rng)
             Learners['consensus_lattice'] = Consensuser
             
     return Learners
