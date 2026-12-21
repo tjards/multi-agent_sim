@@ -111,6 +111,12 @@ def b_ik(q_i, q_ik, d_b):
     b_ik = rho_h(sigma_norm(q_ik-q_i)/d_b)
     return b_ik
 
+def unit(v):
+    norm = np.linalg.norm(v)
+    if norm < 1e-9:
+        return np.zeros_like(v)
+    return np.divide(v, norm)
+
 #%% define overall class
 # -----------------
 
@@ -340,29 +346,42 @@ class Planner(BasePlanner):
             closest_herd = seps_list.index(min(k for k in seps_list if k > 0))
     
             # compute the normalized vector between closest in herd and target 
-            v = np.divide(outer.state[0:3,closest_herd]-outer.targets[0:3,outer.i],np.linalg.norm(outer.state[0:3,closest_herd]-outer.targets[0:3,outer.i])) 
+            #v = np.divide(outer.state[0:3,closest_herd]-outer.targets[0:3,outer.i],np.linalg.norm(outer.state[0:3,closest_herd]-outer.targets[0:3,outer.i])) 
+            v = unit(outer.state[0:3,closest_herd]-outer.targets[0:3,outer.i]) #cover target overfly
+
      
             # compute the desired location to shepherd (based on closets hearder)
             q_s = outer.state[0:3,closest_herd] + self.r_S*v  # location
             d_s = np.linalg.norm(q_s-outer.state[0:3,outer.i]) # distance
             
             # find the closest shepherd
-            closest_shepherd    = seps_list.index(max(k for k in seps_list if k < 0))
-            q_cs = outer.state[0:3,closest_shepherd]                # location of closest shepherd
-            d_cs = np.linalg.norm(q_cs-outer.state[0:3,outer.i])    # distance from that closest shepherd
+            # closest_shepherd    = seps_list.index(max(k for k in seps_list if k < 0))
+            # q_cs = outer.state[0:3,closest_shepherd]                # location of closest shepherd
+            # d_cs = np.linalg.norm(q_cs-outer.state[0:3,outer.i])    # distance from that closest shepherd
+            other_shepherds = [k for k in seps_list if k < 0]
+            if other_shepherds:
+                closest_shepherd = seps_list.index(max(other_shepherds))
+                q_cs = outer.state[0:3,closest_shepherd]                # location of closest shepherd
+                d_cs = np.linalg.norm(q_cs-outer.state[0:3,outer.i])    # distance from that closest shepherd
+            else:
+                d_cs = np.inf                                           # only one shepherd, nobody to avoid
+
             
             # if using havermaet technique
             # ----------------------------
             if outer.type_shepherd == 'haver':
             
                 # navigate to push the herd towards targets
-                outer.cmd = self.a_N * np.divide(q_s-outer.state[0:3,outer.i],np.linalg.norm(q_s-outer.state[0:3,outer.i]))
+                #outer.cmd = self.a_N * np.divide(q_s-outer.state[0:3,outer.i],np.linalg.norm(q_s-outer.state[0:3,outer.i]))
+                outer.cmd = self.a_N * unit(q_s-outer.state[0:3,outer.i])
                 
                 # urge to slow down
                 outer.cmd += self.a_V_s * (-outer.state[3:6,outer.i])
                 
                 # if the closet shepherd is within avoidance range
-                if d_cs < self.r_Oi:
+                #if d_cs < self.r_Oi:
+                if d_cs < self.r_Oi and d_s > 1e-9:
+
                     
                     # avoid the shepherd
                     if outer.type_avoid == 'ref_shepherd':
