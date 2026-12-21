@@ -136,7 +136,9 @@ If you'd like to cite this work, here's a bibtex example:
 
 Alternatively, you can cite any of my related papers, which are listed in [Google Scholar](https://scholar.google.com/citations?hl=en&user=RGlv4ZUAAAAJ&view_op=list_works&sortby=pubdate).
 
+# Disclosure of AI-assisted development
 
+Generative artificial intelligence (AI) tools, including Anthropic's Claude Code, were used to assist in the development of this software, primarily for documentation, visualization, and code testing. 
 
 
 

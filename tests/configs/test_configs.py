@@ -40,3 +40,19 @@ def test_rejects_missing_technique():
     del data['planner']['techniques']['flocking_saber']
     with pytest.raises(ValueError, match="flocking_saber"):
         Config(data=data)
+
+
+# ensure None/null for plots and animation reflected in config 
+def test_null_visualization(tmp_path, monkeypatch):
+    import json
+    import config.config as cfg
+    profile = cfg.load_config(os.path.join(PROFILE_DIR, 'default.json'))
+    profile['plots']     = None
+    profile['animation'] = None
+    # temp file
+    (tmp_path / 'no_visuals.json').write_text(json.dumps(profile))     
+    # look for profiles 
+    monkeypatch.setattr(cfg, 'PROFILE_DIR', str(tmp_path))           
+    config = Config(data=cfg.load_profile('no_visuals'))
+    assert config.plot_results is False
+    assert config.animate_results is False

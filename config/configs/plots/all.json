@@ -1,0 +1,12 @@
+{
+    "save": true,
+    "show": false,
+    "proximity": true,
+    "distance_from_target": true,
+    "obstacles": true,
+    "k_connect": true,
+    "energy": true,
+    "spacing": true,
+    "constraints": true,
+    "heatmap": true
+}

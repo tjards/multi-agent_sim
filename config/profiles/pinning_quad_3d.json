@@ -6,7 +6,8 @@
     "obstacles":          "default",
     "orchestrator":       "default",
     "data":               "default",
-    "visualization":      "default",
     "strategy":           "pinning_lattice",
-    "obstacle_avoidance": "flocking_saber"
+    "obstacle_avoidance": "flocking_saber",
+    "plots":              "default",
+    "animation":          "default"
 }

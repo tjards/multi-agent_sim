@@ -166,7 +166,7 @@ def main(profile='default'):
         if config.verbose == 1:
             print('building plots.')
 
-        plot_sim.plotMe(data_file_path)
+        plot_sim.plotMe(data_file_path, config)
 
     #%% Produce animation of simulation
     # --------------------------------- 
@@ -176,7 +176,7 @@ def main(profile='default'):
         if config.verbose == 1:
             print('building animation.')
             
-        ani = animation_sim.animateMe(data_file_path, config.Ts, config.dimens, config.strategy)
+        ani = animation_sim.animateMe(data_file_path, config)
 
     #%% experimental save
     if config.experimental_save:

@@ -19,45 +19,39 @@ from matplotlib.ticker import MaxNLocator
 
 from data import data_manager
 import os
-import json
+#import json
 
-#%% parameters
+#%% parameters (legacy, now imported)
 # ------------
 
 # global 
-save_plots = True 
-show_plots= False 
+# save_plots = True 
+# show_plots= False 
 
-# individual plots
-plot_proximity = False
-plot_distance_from_target = False
-plot_obstacles = False
-plot_k_connect = False
-plot_energy = True
-plot_spacing = True
-plot_constraints = False
-plot_heatmap = True
-plot_CALA_learners = False
-
-
-
-
+# # individual plots
+# plot_proximity = False
+# plot_distance_from_target = False
+# plot_obstacles = False
+# plot_k_connect = False
+# plot_energy = True
+# plot_spacing = True
+# plot_constraints = False
+# plot_heatmap = True
+# plot_CALA_learners = False
 
 
 #%% paths
 # --------
 data_directory = 'data'
-data_file_path = os.path.join(data_directory, "data.h5")
 plots_directory = 'visualization/plots'
-#if save_plots and not os.path.exists(plots_directory):
-#    os.makedirs(plots_directory)
+
 
 #%% helper
-def handle_plot(fig, name):
-    if save_plots:
+def handle_plot(fig, name, plots):
+    if plots['save']:
         fig.savefig(os.path.join(plots_directory, f"{name}.png"), dpi=300, bbox_inches='tight')
-        plt.close(fig) if not show_plots else None
-    if show_plots:
+        plt.close(fig) if not plots['show'] else None
+    if plots['show']:
         plt.show()
 
 
@@ -91,7 +85,9 @@ def find_connected_components(A):
 
 #%% produce plots
 # -------------
-def plotMe(data_file_path):
+def plotMe(data_file_path, config):
+
+    plots = config._data['visualization']['plots'] # flags which plots to do
     
     _, t_all = data_manager.load_data_HDF5('History', 't_all', data_file_path)
     _, metrics_order_all = data_manager.load_data_HDF5('History', 'metrics_order_all', data_file_path)
@@ -109,7 +105,8 @@ def plotMe(data_file_path):
     # PROXIMITY OF CONNECTED AGENTS
     # ******************************
 
-    if plot_proximity:
+    #if plot_proximity:
+    if plots['proximity']:
         fig, ax = plt.subplots()
         ax.plot(t_all[plot_start::],metrics_order_all[plot_start::,1],'-b')
         ax.plot(t_all[plot_start::],metrics_order_all[plot_start::,5],':b')
@@ -122,13 +119,14 @@ def plotMe(data_file_path):
         #ax.hlines(y=5, xmin=Ti, xmax=Tf, linewidth=1, color='r', linestyle='--')
         ax.grid()
         #plt.show()
-        handle_plot(fig, 'proximity')
+        handle_plot(fig, 'proximity', plots)
 
     # ******************************
     # DISTANCES FROM TARGETS 
     # ******************************
 
-    if plot_distance_from_target:
+    #if plot_distance_from_target:
+    if plots['distance_from_target']:
         # radii from target
         radii = np.zeros([states_all.shape[2],states_all.shape[0]])
         for i in range(0,states_all.shape[0]):
@@ -142,14 +140,14 @@ def plotMe(data_file_path):
                 title='Distance from Target')
         #plt.axhline(y = 5, color = 'k', linestyle = '--')
         #plt.show()
-        handle_plot(fig, 'distance_from_target')
+        handle_plot(fig, 'distance_from_target', plots)
 
     # ******************************
     # MEAN DISTANCE FROM OBSTACLES 
     # ******************************
 
     # radii from obstacles
-    if plot_obstacles:
+    if plots['obstacles']:
         if obstacles_all.shape[2] >  0:
         
             radii_o = np.zeros([states_all.shape[2],states_all.shape[0],obstacles_all.shape[2]])
@@ -175,12 +173,13 @@ def plotMe(data_file_path):
             #plt.axhline(y = 5, color = 'k', linestyle = '--')
             
             #plt.show()
-            handle_plot(fig, 'obstacles')
+            handle_plot(fig, 'obstacles', plots)
                 
     # ******************************
     # LOCAL K-CONNECTIVITY
     # ******************************
-    if plot_k_connect:
+    #if plot_k_connect:
+    if plots['k_connect']:
     
         _, t_all = data_manager.load_data_HDF5('History', 't_all', data_file_path)
         _, local_k_connectivity = data_manager.load_data_HDF5('History', 'local_k_connectivity', data_file_path)
@@ -204,14 +203,15 @@ def plotMe(data_file_path):
         plt.xlabel('time [s]')
         plt.ylabel('local k-connectivity [mean +/- max/min]')
         #plt.show()
-        handle_plot(fig, 'k-connectivity')
+        handle_plot(fig, 'k-connectivity', plots)
         
         
     # ******************************
     # ENEREGY 
     # ******************************
 
-    if plot_energy:
+    #if plot_energy:
+    if plots['energy']:
 
         fig, ax = plt.subplots(figsize=(12, 6))
 
@@ -246,13 +246,13 @@ def plotMe(data_file_path):
 
         ax.grid()
         fig.tight_layout()
-        handle_plot(fig, 'energy')
+        handle_plot(fig, 'energy', plots)
     
     # ******************************
     # SPACING
     # ******************************
 
-    if plot_spacing:
+    if plots['spacing']:
     
         fig, ax = plt.subplots()
         start = plot_start
@@ -287,13 +287,13 @@ def plotMe(data_file_path):
         ax.grid()
         #fig.savefig("test.png")
         #plt.show()
-        handle_plot(fig, 'spacing')
+        handle_plot(fig, 'spacing', plots)
         
 
     # ******************************
     # LATTICE VIOLATION
     # ******************************
-    if plot_constraints:
+    if plots['constraints']:
         
         _, lattice_violations = data_manager.load_data_HDF5('History', 'lattice_violations', data_file_path)
         
@@ -335,7 +335,7 @@ def plotMe(data_file_path):
         ax.grid()
         #fig.savefig("test.png")
         #plt.show()
-        handle_plot(fig, 'constraints')
+        handle_plot(fig, 'constraints', plots)
 
 
     # ******************************
@@ -344,7 +344,7 @@ def plotMe(data_file_path):
 
     start = plot_start
     
-    if plot_heatmap:
+    if plots['heatmap']:
         _, lattices_connections = data_manager.load_data_HDF5('History', 'lattices', data_file_path)    # lattice parameters
         _, connectivity = data_manager.load_data_HDF5('History', 'connectivity', data_file_path)        # Adjacency matrix
         import matplotlib.colors as mcolors
@@ -426,7 +426,7 @@ def plotMe(data_file_path):
         plt.ylabel("Agent-Agent Index")
         plt.title("Separation Error Heatmap [m]")
         #plt.show()
-        handle_plot(fig, 'heatmap')
+        handle_plot(fig, 'heatmap', plots)
         
         #plt.close(fig)
 
@@ -435,9 +435,11 @@ def plotMe(data_file_path):
     # ******************************
 
     # learners
-    config_path = os.path.join(os.path.dirname(data_file_path), 'config.json')     
-    with open(config_path, 'r') as f:
-        config_data = json.load(f)
+    #config_path = os.path.join(os.path.dirname(data_file_path), 'config.json')     
+    #with open(config_path, 'r') as f:
+    #    config_data = json.load(f)
+
+    config_data = config._data
     planner_config = config_data.get('planner', {})
     if planner_config.get('techniques', {}).get('lemniscates', {}).get('learning', False) == 'CALA':
         plot_CALA_learners = True

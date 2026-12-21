@@ -14,8 +14,9 @@ PROJECT_PATH    = os.path.join(CONFIG_DIR, 'project.json')
 # ------------------
 
 # arranged in folder as: "configs/<key>/<name>.json"
-SECTION_KEYS   = ['simulation', 'agents', 'targets', 'obstacles', 'orchestrator', 'data', 'visualization']  
+SECTION_KEYS   = ['simulation', 'agents', 'targets', 'obstacles', 'orchestrator', 'data']  
 TECHNIQUE_KEYS = {'strategy': 'strategy', 'obstacle_avoidance': 'obstacle_avoidance_strategy'}             
+VISUAL_KEYS    = ['plots', 'animation'] 
 OPTIONAL_KEYS  = ['description'] 
 
 
@@ -72,7 +73,7 @@ def load_profile(name):
     profile = load_config(path)
 
     # check the keys
-    required = SECTION_KEYS + list(TECHNIQUE_KEYS)
+    required = SECTION_KEYS + list(TECHNIQUE_KEYS) + VISUAL_KEYS
     unknown  = [key for key in profile if key not in required + OPTIONAL_KEYS]
     missing  = [key for key in required if key not in profile]
     if unknown or missing:
@@ -97,13 +98,23 @@ def load_profile(name):
             techniques[technique] = load_fragment('techniques', technique)
     data['planner'] = {'techniques': techniques}
 
-    # strategy (bit on an old artifact, 'strategy' and 'obstacle_avoidance_strategy' used to be defined in 'simulation', before I made profiles)
+    # add strategy (bit on an old artifact, 'strategy' and 'obstacle_avoidance_strategy' used to be defined in 'simulation', before I made profiles)
     for key, sim_key in TECHNIQUE_KEYS.items():
         if sim_key in data['simulation']:
             # shouldn't be set in simulation anymore (protect from old configs)
             raise ValueError(f"configs/simulation/{profile['simulation']}.json must not set '{sim_key}' "
                              f"(set in profile with '{key}')")
         data['simulation'][sim_key] = profile[key]
+
+    # add visualization stuff (plots, animations)
+    data['visualization'] = {
+        'plot_results':    profile['plots'] is not None,
+        'animate_results': profile['animation'] is not None,
+    }
+    for key in VISUAL_KEYS:
+        if profile[key] is not None:
+            data['visualization'][key] = load_fragment(key, profile[key])
+
 
     # some techniques may call learning 
     data['learner'] = {}

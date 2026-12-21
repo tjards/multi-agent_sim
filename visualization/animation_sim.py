@@ -3,7 +3,7 @@
 """
 Created on Mon Sep  4 15:31:52 2023
 
-@author: tjards
+@author: tjards 
 
 New version with improvements:
     - Consolidated redundant configuration file reads.
@@ -18,67 +18,67 @@ from matplotlib import pyplot as plt
 import numpy as np
 from mpl_toolkits.mplot3d import Axes3D
 from matplotlib import animation
-import os
-import json
+#import os
+#import json
 from data import data_manager
 
-# =============================================================================
-# Configuration pulls
-# =============================================================================
+# # =============================================================================
+# # Configuration pulls
+# # =============================================================================
 
-#config_path = os.path.join("config", "config.json")
-config_path = os.path.join("data", "data", "config.json")
-with open(config_path, 'r') as config_file:
-    config = json.load(config_file)
-    config_agents = config['agents']
+# #config_path = os.path.join("config", "config.json")
+# config_path = os.path.join("data", "data", "config.json")
+# with open(config_path, 'r') as config_file:
+#     config = json.load(config_file)
+#     config_agents = config['agents']
     
-    # pull out a radius (if avail) for the active strategy
-    current_strategy = config.get('simulation', {}).get('strategy', '')
-    r_range = config.get('planner', {}).get('techniques', {}).get(current_strategy, {}).get('r_max', 0)
+#     # pull out a radius (if avail) for the active strategy
+#     current_strategy = config.get('simulation', {}).get('strategy', '')
+#     r_range = config.get('planner', {}).get('techniques', {}).get(current_strategy, {}).get('r_max', 0)
 
 
-plot_quadcopter = 1 if config_agents.get('dynamics') == 'quadcopter' else 0
+# plot_quadcopter = 1 if config_agents.get('dynamics') == 'quadcopter' else 0
 
-if plot_quadcopter:
+# if plot_quadcopter:
 
-    from agents import agents as agents_module
-    all_quad_params = agents_module.quadcopter_params()
-    quad_params = {
-        "dxm": all_quad_params['dxm'],
-        "dym": all_quad_params['dym'],
-        "dzm": all_quad_params['dzm']
-    }
+#     from agents import agents as agents_module
+#     all_quad_params = agents_module.quadcopter_params()
+#     quad_params = {
+#         "dxm": all_quad_params['dxm'],
+#         "dym": all_quad_params['dym'],
+#         "dzm": all_quad_params['dzm']
+#     }
 
 
-# =============================================================================
-# Plotting parameters
-# =============================================================================
-# Load animation-specific parameters
-anim_config_path = os.path.join("config", "config_animation.json")
-with open(anim_config_path, 'r') as config_file:
-    anim_config = json.load(config_file)
-    plotting_params = anim_config.get('plotting', {})
+# # =============================================================================
+# # Plotting parameters
+# # =============================================================================
+# # Load animation-specific parameters
+# anim_config_path = os.path.join("config", "config_animation.json")
+# with open(anim_config_path, 'r') as config_file:
+#     anim_config = json.load(config_file)
+#     plotting_params = anim_config.get('plotting', {})
 
-numFrames           = plotting_params.get('numFrames', 10)
-tail                = plotting_params.get('tail', 500)
-zoom                = plotting_params.get('zoom', 1)
-zoom_axis           = plotting_params.get('zoom_axis', 10)
-zoom_fixed          = plotting_params.get('zoom_fixed', 7)
-pan                 = plotting_params.get('pan', 0)
-connection          = plotting_params.get('connection', 1)
-connection_thresh   = plotting_params.get('connection_thresh', 5.1)
-updated_connections = plotting_params.get('updated_connections', 1)
-head                = plotting_params.get('head', 1.0)
-pins_overide        = plotting_params.get('pins_overide', 1)
-showObs             = plotting_params.get('showObs', 1)
-agent_shape         = plotting_params.get('agent_shape', 'prism')
-prism_scale         = plotting_params.get('prism_scale', 1.0)
-color_scheme        = plotting_params.get('color_scheme', ['blue', 'cyan', 'red', 'green', [1, 1, 0, 0.5], 'green'])
-color_lattice       = plotting_params.get('color_lattice', ['grey', 'blue'])
-color_projection    = plotting_params.get('color_projection', ['black', 'black'])
-projection_plot     = plotting_params.get('projection_plot', True)
-show_plot           = plotting_params.get('show_plot', True)
-show_ranges         = plotting_params.get('show_ranges', False)
+# numFrames           = plotting_params.get('numFrames', 10)
+# tail                = plotting_params.get('tail', 500)
+# zoom                = plotting_params.get('zoom', 1)
+# zoom_axis           = plotting_params.get('zoom_axis', 10)
+# zoom_fixed          = plotting_params.get('zoom_fixed', 7)
+# pan                 = plotting_params.get('pan', 0)
+# connection          = plotting_params.get('connection', 1)
+# connection_thresh   = plotting_params.get('connection_thresh', 5.1)
+# updated_connections = plotting_params.get('updated_connections', 1)
+# head                = plotting_params.get('head', 1.0)
+# pins_overide        = plotting_params.get('pins_overide', 1)
+# showObs             = plotting_params.get('showObs', 1)
+# agent_shape         = plotting_params.get('agent_shape', 'prism')
+# prism_scale         = plotting_params.get('prism_scale', 1.0)
+# color_scheme        = plotting_params.get('color_scheme', ['blue', 'cyan', 'red', 'green', [1, 1, 0, 0.5], 'green'])
+# color_lattice       = plotting_params.get('color_lattice', ['grey', 'blue'])
+# color_projection    = plotting_params.get('color_projection', ['black', 'black'])
+# projection_plot     = plotting_params.get('projection_plot', True)
+# show_plot           = plotting_params.get('show_plot', True)
+# show_ranges         = plotting_params.get('show_ranges', False)
 
 '''
 Suggested parameters:
@@ -124,7 +124,9 @@ def quat2Dcm(q):
     return dcm
 
 # update camera settings (pan and zoom) based on current frame.
-def update_camera(ax, x, y, z, cx, cy, cz, i):
+def update_camera(anim, ax, x, y, z, cx, cy, cz, i):
+
+    pan, zoom, zoom_fixed = anim['pan'], anim['zoom'], anim['zoom_fixed']
 
     # if panning around
     if pan == 1:
@@ -165,7 +167,11 @@ def update_camera(ax, x, y, z, cx, cy, cz, i):
             ax.set_ylim([mid_y-fixed_zoom, mid_y+fixed_zoom])
 
 # update quadcopter visual for agent j at frame i
-def update_quadcopter(i, x, y, z, x_from0, y_from0, z_from0, quats_all, j, ax, quat_line1, quat_line2, quat_line3):
+#def update_quadcopter(i, x, y, z, x_from0, y_from0, z_from0, quats_all, j, ax, quat_line1, quat_line2, quat_line3):
+def update_quadcopter(anim, quad_params, i, x, y, z, x_from0, y_from0, z_from0, quats_all, j, ax, quat_line1, quat_line2, quat_line3):
+
+    numFrames = anim['numFrames']
+
     dxm2 = quad_params["dxm"]
     dym2 = quad_params["dym"]
     dzm2 = quad_params["dzm"]
@@ -257,10 +263,14 @@ def create_prism_points_2d(x, y, vx, vy, scale=1.0):
 
 
 
-def update_agents_and_obstacles(i, states_all, targets_all, obstacles_all,
+def update_agents_and_obstacles(anim, i, states_all, targets_all, obstacles_all,
                                 lines_dots, lines_tails, lines_heads, lines_targets,
                                 lines_obstacles, nVeh, nObs, ax,
                                 node_colors, draw_mode='dot', prism_plots=None):
+
+
+    numFrames, tail, head = anim['numFrames'], anim['tail'], anim['head']
+    prism_scale, showObs  = anim['prism_scale'], anim['showObs']
 
     # extract position and tail data.
     x = states_all[i*numFrames, 0, :]
@@ -356,7 +366,10 @@ def update_agents_and_obstacles(i, states_all, targets_all, obstacles_all,
 
 
 # update the connections
-def update_connectivity(i, pos, lattices, nVeh, lattices_connections, connectivity):
+def update_connectivity(anim, i, pos, lattices, nVeh, lattices_connections, connectivity):
+
+    numFrames, color_lattice                = anim['numFrames'], anim['color_lattice']
+    connection_thresh, updated_connections  = anim['connection_thresh'], anim['updated_connections']
 
     # cycle through each pair (j, k)
     for j in range(nVeh):
@@ -404,8 +417,38 @@ def update_connectivity(i, pos, lattices, nVeh, lattices_connections, connectivi
 # =============================================================================
 # Main animation function with modularized update logic
 # =============================================================================
-def animateMe(data_file_path, Ts, dimens, tactic_type):
-    
+#def animateMe(data_file_path, Ts, dimens, tactic_type):
+def animateMe(data_file_path, config):
+
+    # pull out configs 
+    Ts          = config.Ts
+    dimens      = config.dimens
+    tactic_type = config.strategy
+    r_range     = config._data['planner']['techniques'][config.strategy].get('r_max', 0)   # sensor radius (if any)
+    plot_quadcopter = config.dynamics == 'quadcopter'
+    if plot_quadcopter:
+        from agents import agents as agents_module
+        all_quad_params = agents_module.quadcopter_params()
+        quad_params = {"dxm": all_quad_params['dxm'], "dym": all_quad_params['dym'], "dzm": all_quad_params['dzm']}
+
+    # pull out paraneters
+    anim = config._data['visualization']['animation']
+    numFrames           = anim['numFrames']
+    zoom                = anim['zoom']
+    zoom_axis           = anim['zoom_axis']
+    pan                 = anim['pan']
+    connection          = anim['connection']
+    updated_connections = anim['updated_connections']
+    pins_overide        = anim['pins_overide']
+    showObs             = anim['showObs']
+    agent_shape         = anim['agent_shape']
+    color_scheme        = anim['color_scheme']
+    color_lattice       = anim['color_lattice']
+    color_projection    = anim['color_projection']
+    projection_plot     = anim['projection_plot']
+    show_plot           = anim['show_plot']
+    show_ranges         = anim['show_ranges']
+
     # load all the data
     _, t_all          = data_manager.load_data_HDF5('History', 't_all', data_file_path)
     _, states_all     = data_manager.load_data_HDF5('History', 'states_all', data_file_path)
@@ -650,7 +693,7 @@ def animateMe(data_file_path, Ts, dimens, tactic_type):
         
         # update agents and obstacles
         # ---------------------------
-        x, y, z, x_from0, y_from0, z_from0 = update_agents_and_obstacles(
+        x, y, z, x_from0, y_from0, z_from0 = update_agents_and_obstacles(anim,
             i, states_all, targets_all, obstacles_all,
             lines_dots, lines_tails, lines_heads, lines_targets, lines_obstacles,
             nVeh, nObs, ax, node_colors, agent_shape, prism_plots
@@ -661,13 +704,13 @@ def animateMe(data_file_path, Ts, dimens, tactic_type):
         # -----------------------------------------
         if plot_quadcopter:
             for j in range(nVeh):
-                update_quadcopter(i, x, y, z, x_from0, y_from0, z_from0, quats_all, j, ax, quat_line1, quat_line2, quat_line3)
+                update_quadcopter(anim, quad_params, i, x, y, z, x_from0, y_from0, z_from0, quats_all, j, ax, quat_line1, quat_line2, quat_line3)
         
         # update connectivity lines (if enabled)
         # -------------------------------------
         pos = states_all[i*numFrames, 0:3, :]
         if connection:
-            update_connectivity(i, pos, lattices, nVeh, lattices_connections, connectivity)
+            update_connectivity(anim, i, pos, lattices, nVeh, lattices_connections, connectivity)
         
         # update centroid and its line
         # ----------------------------
@@ -743,7 +786,7 @@ def animateMe(data_file_path, Ts, dimens, tactic_type):
         
         # update camera (pan/zoom)
         # -------------------------
-        update_camera(ax, x, y, z, centroid_all[i*numFrames, 0, :],
+        update_camera(anim, ax, x, y, z, centroid_all[i*numFrames, 0, :],
                       centroid_all[i*numFrames, 1, :],
                       centroid_all[i*numFrames, 2, :], i)
         
