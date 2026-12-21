@@ -10,12 +10,11 @@ import os
 import shutil
 from datetime import datetime
 
-def save_experiment():
+def save_experiment(config):
 
-    # source file paths
-    #config_src = os.path.join("config", "config.json")
-    config_src = os.path.join("data", "data", "config.json")     
-    data_src   = os.path.join("data", "data", "data.h5")
+    config_src = os.path.join(config.data_dir, "config.json")      
+    data_src   = os.path.join(config.data_dir, config.data_file)
+    
     anim_src   = os.path.join("visualization", "animations", "animation.gif")
     plots_src  = os.path.join("visualization", "plots")
     
@@ -36,13 +35,18 @@ def save_experiment():
     # copy files
     shutil.copyfile(config_src, config_dst)
     shutil.copyfile(data_src, data_dst)
-    shutil.copyfile(anim_src, anim_dst)
+
+    # copy all animation and plot files, guard againts copying old results 
     
-    # copy all plot files
-    for file_name in os.listdir(plots_src):
-        src_path = os.path.join(plots_src, file_name)
-        dst_path = os.path.join(plots_dst, file_name)
-        if os.path.isfile(src_path):
-            shutil.copyfile(src_path, dst_path)
+    if config.animate_results:
+        shutil.copyfile(anim_src, anim_dst)
     
+    if config.plot_results:
+        for file_name in os.listdir(plots_src):
+            src_path = os.path.join(plots_src, file_name)
+            dst_path = os.path.join(plots_dst, file_name)
+            if os.path.isfile(src_path):
+                shutil.copyfile(src_path, dst_path)
+
+
     print(f"Experiment files saved to: {base_folder}")

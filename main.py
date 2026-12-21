@@ -181,7 +181,7 @@ def main(profile='default'):
     #%% experimental save
     if config.experimental_save:
         from experiments.experiment_manager import save_experiment
-        save_experiment()
+        save_experiment(config)
 
 #%% Entry point
 # ------------

@@ -19,32 +19,11 @@ from matplotlib.ticker import MaxNLocator
 
 from data import data_manager
 import os
-#import json
-
-#%% parameters (legacy, now imported)
-# ------------
-
-# global 
-# save_plots = True 
-# show_plots= False 
-
-# # individual plots
-# plot_proximity = False
-# plot_distance_from_target = False
-# plot_obstacles = False
-# plot_k_connect = False
-# plot_energy = True
-# plot_spacing = True
-# plot_constraints = False
-# plot_heatmap = True
-# plot_CALA_learners = False
 
 
 #%% paths
 # --------
-data_directory = 'data'
 plots_directory = 'visualization/plots'
-
 
 #%% helper
 def handle_plot(fig, name, plots):
@@ -53,7 +32,6 @@ def handle_plot(fig, name, plots):
         plt.close(fig) if not plots['show'] else None
     if plots['show']:
         plt.show()
-
 
 
 # find connected components
@@ -88,7 +66,14 @@ def find_connected_components(A):
 def plotMe(data_file_path, config):
 
     plots = config._data['visualization']['plots'] # flags which plots to do
-    
+
+    # delete old
+    os.makedirs(plots_directory, exist_ok=True)
+    for file_name in os.listdir(plots_directory):
+        if file_name.endswith('.png'):
+            os.remove(os.path.join(plots_directory, file_name))
+
+
     _, t_all = data_manager.load_data_HDF5('History', 't_all', data_file_path)
     _, metrics_order_all = data_manager.load_data_HDF5('History', 'metrics_order_all', data_file_path)
     _, states_all = data_manager.load_data_HDF5('History', 'states_all', data_file_path)
@@ -448,7 +433,8 @@ def plotMe(data_file_path, config):
     
     if plot_CALA_learners:
         try:
-            data_file_path_learn = os.path.join(data_directory, "data/data_learner_lemni_CALA_xz.h5")
+            #data_file_path_learn = os.path.join(data_directory, "data/data_learner_lemni_CALA_xz.h5")
+            data_file_path_learn = os.path.join(config.data_dir, "data_learner_lemni_CALA_xz.h5")
 
             CALA_config = config_data.get('learner', {}).get('CALA', None)
             agents_config = config_data.get('agents', {})
