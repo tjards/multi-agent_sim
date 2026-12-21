@@ -132,8 +132,10 @@ def test_match(name):
     
     assert not problems, "\n".join(problems)
 
-
-
+# check baselines match scenarios
+def test_baselines_match_scenarios():
+    baselines = {f[:-4] for f in os.listdir(BASELINE_DIR) if f.endswith('.npz')}
+    assert baselines == set(SCENARIOS)
 
         
 

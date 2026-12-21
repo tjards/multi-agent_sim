@@ -45,7 +45,6 @@ def simulate(config):
     # ------------------
     import orchestrator
     import learner.conductor
-    #import planner.trajectory
 
     Agents, Targets, Trajectory, Obstacles, Learners = orchestrator.build_system(config)    # primary components 
     Controller = orchestrator.Controller(config, Agents.state)                              # controller (includes planners and mixers)
@@ -104,7 +103,6 @@ def simulate(config):
         # Compute Trajectory
         # --------------------
 
-        #kwargs = planner.trajectory.update_trajectory_args(Agents, Trajectory, Controller, config.strategy, kwargs)
         kwargs['sorted_neighs'] = Trajectory.sorted_neighs
         kwargs['i'] = i
         kwargs['t'] = t
@@ -122,13 +120,11 @@ def simulate(config):
 
 # entry point: simulator + analysis
 # ----------------------------------
-#def main(config_path=os.path.join('config', 'config.json')):
 def main(profile='default'):
 
     import json
     from data import data_manager
 
-    #config = cfg.Config(config_path)
     config = cfg.Config(data=cfg.load_profile(profile))
 
     # define data paths

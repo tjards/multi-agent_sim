@@ -181,7 +181,7 @@ def validate_configs(config):
             problems.append("lemniscate trajectories not supported in 2D, as its a 3D structure")
         lem_learn = techniques.get('lemniscates', {}).get('learning')
         # if its anything but None
-        if lem_learn != None:
+        if lem_learn is not None:
             # check it is set to supported type (CALA)
             if lem_learn != 'CALA':
                 problems.append(f"lemniscates learning set to {lem_learn}, only CALA supported")

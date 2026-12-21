@@ -59,7 +59,7 @@ def build_config(overrides, common):
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
-def run_scenario(config, timeout=None):
+def run_scenario(config):
 
     from config.config import Config   
     import main                        
