@@ -27,6 +27,11 @@ import numpy as np
 import config.config as cfg
 
 class BasePlanner(ABC):
+
+    # does the algorithm require use of a separate obs avoidance technique?
+    uses_obstacle_avoidance = False
+    # add the target to the obstacle list?
+    target_as_obstacle      = False
     
     def __init__(self, config, **kwargs):
 

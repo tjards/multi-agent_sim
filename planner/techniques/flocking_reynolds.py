@@ -22,9 +22,13 @@ def norm_sat(u,maxu):
 # custom class
 from planner.base import BasePlanner
 class Planner(BasePlanner):
+
+    # obstacles
+    uses_obstacle_avoidance = True
+
     def __init__(self, config, **kwargs):
         super().__init__(config, **kwargs)
-    
+
         # load the configs
         reynolds_config =cfg.get_config(config, 'planner.techniques.flocking_reynolds')
         self.escort          = reynolds_config['escort']          # escort (i.e. target tracking?): 0 = no, 1 = yes

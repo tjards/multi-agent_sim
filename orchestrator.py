@@ -215,7 +215,7 @@ class Controller:
             cmd_i[:,k_node] = self.planners[tactic_type].compute_cmd(state[0:6,:], trajectory[0:6,:], k_node, **kwargs_cmd)
 
             # compute the obstacle avoidance command for this node (if applicable)
-            if tactic_type in ['flocking_reynolds', 'encirclement', 'lemniscates']:
+            if self.planners[tactic_type].uses_obstacle_avoidance:
                 u_obs[:,k_node] = self.planners['obstacle_avoidance'].compute_cmd_b(state[0:3,:], state[3:6,:], obstacles_plus, walls, k_node)
 
             # force pins to reflect shepherding (if applicable)

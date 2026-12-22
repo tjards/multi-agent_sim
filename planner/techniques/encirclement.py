@@ -63,6 +63,9 @@ def centroid(points):
 
 from planner.base import BasePlanner 
 class Planner(BasePlanner):
+
+    # obstacles
+    uses_obstacle_avoidance = True
     
     def __init__(self, config_data, **kwargs):
         super().__init__(config_data, **kwargs)
