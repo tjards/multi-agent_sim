@@ -67,8 +67,28 @@ class BasePlanner(ABC):
         # pins (default no pins)
         self.pin_assignments            = np.zeros((nAgents,nAgents))
 
+        # what the planner sees at each step (using sense)
+        self.state          = None # [x, y, z, vx, vy, vz] for all nAgents
+        self.headings       = None # targets (per agent)
+        self.targets        = None
+        self.trajectory     = None
+        self.centroid       = None # center of swarm
+        self.obstacles      = None 
+        self.walls          = None # mainly used for quadcopter (note: we should generalize this w/velo)
 
+    # =================== #
+    # ENVIRONMENT METHODS #
+    # =================== #
 
+    def sense(self, state, targets, trajectory, centroid, obstacles, walls, headings=None):
+
+        self.state      = state
+        self.targets    = targets
+        self.trajectory = trajectory
+        self.centroid   = centroid
+        self.obstacles  = obstacles
+        self.walls      = walls
+        self.headings   = headings
 
     # ================= #
     # MANDATORY METHODS #

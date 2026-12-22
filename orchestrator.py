@@ -174,6 +174,9 @@ class Controller:
         # ************* #
         # ARGUMENTS     #
         # ************* #
+
+        # let planner sense the environment (maybe move outside later)
+        self.planners[tactic_type].sense(state, targets, trajectory, centroid, obstacles_plus, walls, kwargs_cmd.get('quads_headings'))
         
         # Update arguments needed below 
         kwargs_cmd['centroid']          = centroid 
