@@ -199,10 +199,6 @@ class Controller:
             kwargs_cmd['directional_graph']         = self.Graphs.directional_graph
             kwargs_cmd['local_k_connectivity']      = self.Graphs.local_k_connectivity
         
-        # reynolds has a unique need (encapsulate this later in the planner)
-        if tactic_type == 'flocking_reynolds':
-            distances = self.planners['flocking_reynolds'].order(state[0:3,:])
-            kwargs_cmd['distances'] = distances
 
         # ************* #
         # GRAPH UPDATES #

@@ -63,6 +63,13 @@ class Planner(BasePlanner):
                         distances[k_node,k_neigh] = np.linalg.norm(states_q[:,k_node]-states_q[:,k_neigh])
         return distances 
 
+    # use own sense
+    # -------------
+    def sense(self, *args, **kwargs):
+        super().sense(*args, **kwargs)                  # inherit from base sense
+        self.distances = self.order(self.state[0:3,:])  # also compute (unique) distances
+
+
     # Compute commands
     # ----------------
 
@@ -73,7 +80,7 @@ class Planner(BasePlanner):
         states_p = states[3:6, :]     # velocities
         targets_q = targets[0:3, :]   # target positions
         centroid = kwargs.get('centroid')
-        distances = kwargs.get('distances')
+        distances = self.distances
         k_node = index
 
         # Reynolds Flocking
