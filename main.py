@@ -14,24 +14,18 @@ Created on Tue Dec 22 11:48:18 2020
 #%% Import stuff
 # --------------
 
-# official packages 
+# import (standard)
 import numpy as np
 import matplotlib.pyplot as plt
 plt.style.use('default')
-import json
-import h5py
-import os
-from datetime import datetime
-#import random
-
-# custom packages
-import config.config as cfg
-
-# options 
 #plt.style.use('dark_background')
 #plt.style.use('classic')
 #plt.style.available
 #plt.style.use('Solarize_Light2')
+import os
+
+# import (custom)
+import config.config as cfg
 
 # the main guts (physics, controllers, ... etc)
 # ---------------------------------------------

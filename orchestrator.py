@@ -94,9 +94,8 @@ class Controller:
         self.counter = 0
 
         # now import the planners (leverage polymorphism as much as possible)
-        self.planners            = {} 
-        self.Learners = learners
-        
+        self.planners           = {} 
+        self.Learners           = learners
         planner_module                  = importlib.import_module(f'planner.techniques.{config.strategy}')
         self.planners[config.strategy]  = planner_module.Planner(config._data, state, rng, learners)
         
@@ -113,7 +112,6 @@ class Controller:
         self.Graphs_connectivity    = graphical.Swarmgraph(state, criteria_table)
         self.sensor_aperature       = cfg.get_config(config._data, 'orchestrator.sensor_aperature')  
         self.planners[config.strategy].directional_graph = self.Graphs.directional_graph     
-
 
         # parameters used to update graphs and pins 
         self.r_matrix       = self.planners[config.strategy].sensor_range_matrix        # range at which agents can sense each other 
@@ -151,19 +149,21 @@ class Controller:
     # define commands
     # --------------- 
     def commands(self, state, tactic_type, centroid, targets, obstacles_plus, walls, trajectory, headings=None):
+        
         # initialize 
         cmd_i = np.zeros((3,state[0:3,:].shape[1]))     # store the commands
         u_obs = np.zeros((3,state[0:3,:].shape[1]))     # obstacles 
 
 
+
+        # ****************** #
+        #  Sensing updates  #
+        # ****************** # 
+
         # sense        
         self.planners[tactic_type].sense(state, targets, trajectory, centroid, obstacles_plus, walls, headings)
 
-
-        # ************* #
-        # GRAPH UPDATES #
-        # ************* #
-    
+        # graph    
         self.update_connections(state, tactic_type, headings)
   
         # *************** #
@@ -202,7 +202,7 @@ class Controller:
         # planner may adjust the lattice 
         self.lattice    = self.planners[tactic_type].adjust_lattice(self.lattice)
 
-        # planners may make adjustments to their pins based on roles (consider a separate self.roles in base)
+        # planners may adjust pins based on roles (consider a separate self.roles in base)
         self.pin_matrix = self.planners[tactic_type].adjust_roles(self.pin_matrix)
 
         # update the commands
