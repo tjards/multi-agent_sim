@@ -98,7 +98,7 @@ class Controller:
         self.Learners = learners
         
         planner_module                  = importlib.import_module(f'planner.techniques.{config.strategy}')
-        self.planners[config.strategy]  = planner_module.Planner(config._data, state, learners, rng)
+        self.planners[config.strategy]  = planner_module.Planner(config._data, state, rng, learners)
         
         obstacle_avoidance_module = importlib.import_module(f'planner.techniques.{config.obstacle_avoidance_strategy}')
         self.planners['obstacle_avoidance'] = obstacle_avoidance_module.Planner(config._data) 
@@ -137,7 +137,7 @@ class Controller:
             self.planners[tactic_type].connection_range_matrix = self.lattice
 
             # update the graphs
-            self.Graphs.update_A(state[0:3,:], self.r_matrix, headings)
+            self.Graphs.update_A(state[0:3,:], self.r_matrix, self.sensor_aperature, headings)
             self.Graphs_connectivity.update_A(state[0:3,:], self.lattice+self.connectivity_slack, self.sensor_aperature, headings)
             self.Graphs.find_connected_components()
             self.Graphs.update_pins(state[0:3,:], self.r_matrix, self.config.pin_selection_method, self.sensor_aperature, headings)

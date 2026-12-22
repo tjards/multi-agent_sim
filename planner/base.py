@@ -33,7 +33,7 @@ class BasePlanner(ABC):
     # add the target to the obstacle list?
     target_as_obstacle      = False
     
-    def __init__(self, config, state=None, learners=None, rng=None):
+    def __init__(self, config, state=None, rng=None, learners=None):
 
         '''
         Initialize base planner
