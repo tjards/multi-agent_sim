@@ -93,13 +93,13 @@ import config.config as cfg
 
 from planner.base import BasePlanner
 class Planner(BasePlanner):
-    def __init__(self, config_data, **kwargs):
-        super().__init__(config_data, **kwargs)
+    def __init__(self, config_data, state=None, rng=None, learners=None):
+        super().__init__(config_data, state, rng, learners)
         
         # Extract cao configuration section
         cao_config = cfg.get_config(config_data, 'planner.techniques.malicious_agent')
-        states_q = kwargs.get('states')[0:3, :]
-        states_p = kwargs.get('states')[3:6, :]
+        states_q = state[0:3, :]
+        states_p = state[3:6, :]
         
         # Normal agent parameters
         self.d = cao_config.get('d', 5)

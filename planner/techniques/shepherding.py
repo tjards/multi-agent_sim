@@ -122,11 +122,9 @@ def unit(v):
 
 from planner.base import BasePlanner
 class Planner(BasePlanner):
-    def __init__(self, config, **kwargs):
-        super().__init__(config, **kwargs)
+    def __init__(self, config, state=None, rng=None, learners=None):
+        super().__init__(config, state, rng, learners)
         
-        state = kwargs.get('states', None)
-        self.state    = state
         shep_config = cfg.get_config(config, 'planner.techniques.shepherding')
         self.nShepherds = shep_config.get('nShepherds', 3)
 

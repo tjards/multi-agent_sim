@@ -72,8 +72,8 @@ class Planner(BasePlanner):
             learners['consensus_lattice'] = consensus_lattice.Consensuser(nAgents, 1, pinning_config['d_min'], pinning_config['d'], pinning_config['r_max'], rng)
         return learners
 
-    def __init__(self, config, **kwargs):
-        super().__init__(config, **kwargs)
+    def __init__(self, config, state=None, rng=None, learners=None):
+        super().__init__(config, state, rng, learners)
   
         # extract pinning configs
         pinning_config =cfg.get_config(config, 'planner.techniques.pinning_lattice')

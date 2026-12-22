@@ -45,7 +45,7 @@ def build_system(config, rng):
         # instantiate the agents
         # ------------------------
         import agents.agents as agents
-        Agents = agents.Agents(cfg.get_config(config._data, 'agents'), config.strategy, config.dimens, rng)
+        Agents = agents.Agents(cfg.get_config(config._data, 'agents'), config.dimens, rng)
 
         # instantiate the targets
         # -----------------------
@@ -55,7 +55,7 @@ def build_system(config, rng):
         # instantiate the planner
         # -----------------------
         import planner.trajectory as trajectory
-        Trajectory = trajectory.Trajectory(config.strategy, Targets.targets, config.nAgents)
+        Trajectory = trajectory.Trajectory(Targets.targets, config.nAgents)
         planner_class = importlib.import_module(f'planner.techniques.{config.strategy}').Planner
 
         # instantiate the obstacles 
@@ -95,11 +95,10 @@ class Controller:
 
         # now import the planners (leverage polymorphism as much as possible)
         self.planners            = {} 
-        kwargs_init = {'states': state, 'learners': learners, 'rng': rng} 
         self.Learners = learners
         
         planner_module                  = importlib.import_module(f'planner.techniques.{config.strategy}')
-        self.planners[config.strategy]  = planner_module.Planner(config._data,**kwargs_init)
+        self.planners[config.strategy]  = planner_module.Planner(config._data, state, learners, rng)
         
         obstacle_avoidance_module = importlib.import_module(f'planner.techniques.{config.obstacle_avoidance_strategy}')
         self.planners['obstacle_avoidance'] = obstacle_avoidance_module.Planner(config._data) 

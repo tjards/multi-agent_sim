@@ -70,8 +70,8 @@ def gaussian_set(d_ij,r_h, sigma_sqr):
 # custom class
 from planner.base import BasePlanner
 class Planner(BasePlanner):
-    def __init__(self, config, **kwargs):
-        super().__init__(config, **kwargs)
+    def __init__(self, config, state=None, rng=None, learners=None):
+        super().__init__(config, state, rng, learners)
  
         # load the configs
         starling_config =cfg.get_config(config, 'planner.techniques.flocking_starling')

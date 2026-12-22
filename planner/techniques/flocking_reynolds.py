@@ -27,8 +27,8 @@ class Planner(BasePlanner):
     uses_obstacle_avoidance = True
     target_as_obstacle      = True
 
-    def __init__(self, config, **kwargs):
-        super().__init__(config, **kwargs)
+    def __init__(self, config, state=None, rng=None, learners=None):
+        super().__init__(config, state, rng, learners)
 
         # load the configs
         reynolds_config =cfg.get_config(config, 'planner.techniques.flocking_reynolds')

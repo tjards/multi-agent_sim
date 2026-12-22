@@ -33,25 +33,25 @@ class BasePlanner(ABC):
     # add the target to the obstacle list?
     target_as_obstacle      = False
     
-    def __init__(self, config, **kwargs):
+    def __init__(self, config, state=None, learners=None, rng=None):
 
         '''
         Initialize base planner
-        subclasses MUST call super().__init__(config, **kwargs). Example:
+        subclasses MUST call super().__init__(config, ...). Example:
 
             class CustomPlanner(BasePlanner):
-                def __init__(self, config, **kwargs):
-                    super().__init__(config, **kwargs)  # initializes base planner attributes
-                    self.custom_parameter = kwargs.get('custom_parameter')
+                def __init__(self, config, ...):
+                    super().__init__(config, ...)  # initializes base planner attributes
+   
 
         '''
 
-        # number of agents
-        self.config = config 
         self.Ts = None # sample rate (will be set by controller)
-        self.rng = kwargs.get('rng')
+        self.config = config 
+        self.rng = rng
+        self.learners = learners if learners is not None else {} 
+
         nAgents = cfg.get_config(config, 'agents.nAgents')
-        self.learners = kwargs.get('learners', {})     
 
         # interactions
         self.sensor_range_matrix    = 0* np.ones((nAgents, nAgents)) # matrix representing range at which neighbours can sense: currently, "r_matrix"
@@ -64,13 +64,13 @@ class BasePlanner(ABC):
         
         # set the default graphs (if not updated by specific planner)
         A_default = np.ones((nAgents, nAgents)) - np.eye(nAgents) 
-        self.update_graphs(A_default, A_default, **kwargs)
+        self.update_graphs(A_default, A_default)
 
         # pins (default no pins)
         self.pin_assignments            = np.zeros((nAgents,nAgents))
 
         # what the planner sees at each step (using sense)
-        self.state          = None # [x, y, z, vx, vy, vz] for all nAgents
+        self.state          = state # [x, y, z, vx, vy, vz] for all nAgents
         self.headings       = None # targets (per agent)
         self.targets        = None
         self.trajectory     = None
@@ -130,7 +130,7 @@ class BasePlanner(ABC):
 
 
     # update the interaction and connection graphs (if required)
-    def update_graphs(self, A_interaction, A_connectivity, **kwargs):
+    def update_graphs(self, A_interaction, A_connectivity):
 
         self.interaction_graph = A_interaction
         self.connection_graph = A_connectivity
@@ -151,7 +151,7 @@ class BasePlanner(ABC):
         return roles
 
     # update the pin assignments (if required)
-    def update_pins(self, pin_matrix, **kwargs):
+    def update_pins(self, pin_matrix):
 
         self.pin_assignments = pin_matrix
 

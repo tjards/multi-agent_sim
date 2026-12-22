@@ -37,8 +37,8 @@ def norm_sat(u,maxu):
 # custom class
 from planner.base import BasePlanner
 class Planner(BasePlanner):
-    def __init__(self, config, **kwargs):
-        super().__init__(config, **kwargs)
+    def __init__(self, config, state=None, rng=None, learners=None):
+        super().__init__(config, state, rng, learners)
  
         # load the configs
         saber_config =cfg.get_config(config, 'planner.techniques.flocking_saber')

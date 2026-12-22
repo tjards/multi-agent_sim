@@ -97,8 +97,8 @@ class Planner(BasePlanner):
 
 
     
-    def __init__(self, config_data, **kwargs):
-        super().__init__(config_data, **kwargs)
+    def __init__(self, config_data, state=None, rng=None, learners=None):
+        super().__init__(config_data, state, rng, learners)
 
         lemni_config = cfg.get_config(config_data, 'planner.techniques.lemniscates')
 

@@ -47,7 +47,7 @@ def quadcopter_params():
 
 class Agents:
     
-    def __init__(self, agents_config, strategy, dimens, rng):
+    def __init__(self, agents_config, dimens, rng):
 
         self.nAgents            = agents_config.get('nAgents', None)
         self.rAgents            = agents_config.get('rAgents', None)
@@ -57,7 +57,6 @@ class Agents:
         self.dynamics_type      = agents_config.get('dynamics', None) # redundant, used by data manager
         self.vmax               = agents_config.get('vmax', None)
         self.vmin               = agents_config.get('vmin', None)
-        self.tactic_type        = strategy
         self.dimens             = dimens
 
         # quadcopter settings (if needed)
