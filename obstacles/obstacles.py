@@ -15,19 +15,18 @@ import copy
 # --------------------------
 class Obstacles:
     
-    def __init__(self, targets, obstacles_config, dimens, strategy, rng):
+    def __init__(self, targets, obstacles_config, dimens, target_as_obstacle, rng):
         
         # initiate attributes
         # -------------------
+        self.dimens         = dimens                                # dimensions of the simulation (2 or 3)
         self.manual  = obstacles_config.get('manual', None)         # whether to use manual or random obstacle placement
         self.nObs    = obstacles_config.get('nObs', None)           # number of obstacles 
         self.vehObs  = obstacles_config.get('vehObs', None)         # include other vehicles as obstacles [0 = no, 1 = yes] 
-        self.dimens         = dimens                                # dimensions of the simulation (2 or 3)
-        self.tactic_type    = strategy                              # strategy/tactic type (e.g., 'reynolds', 'potential fields', etc.)
-        self.oSpread        = obstacles_config.get('oSpread', None)     # spread of random obstacles around the target (if not manual)
+        self.oSpread = obstacles_config.get('oSpread', None)        # spread of random obstacles around the target (if not manual)
 
         # if using reynolds, need make target an obstacle 
-        if self.tactic_type == 'flocking_reynolds':
+        if target_as_obstacle:
             self.targetObs = 1
         else:
             self.targetObs = 0   
@@ -38,8 +37,6 @@ class Obstacles:
 
         self.obstacles = np.zeros((4,self.nObs))
   
-
-
         if self.manual:
 
             manual_positions = obstacles_config.get('manual_positions', None)

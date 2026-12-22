@@ -26,8 +26,12 @@ Created on Mon Jan  4 12:45:55 2021
 #%% Import stuff
 # --------------
 
+# imports (standard)
 import numpy as np
 import copy
+import importlib
+
+# imports (custom)
 import utils.swarmgraph as graphical 
 import config.config as cfg
 import learner.conductor
@@ -52,12 +56,13 @@ def build_system(config, rng):
         # -----------------------
         import planner.trajectory as trajectory
         Trajectory = trajectory.Trajectory(config.strategy, Targets.targets, config.nAgents)
-        
+
         # instantiate the obstacles 
         # -------------------------
-        import obstacles.obstacles as obstacles   
-        Obstacles = obstacles.Obstacles(Targets.targets, cfg.get_config(config._data, 'obstacles'), config.dimens, config.strategy, rng)  
-        
+        import obstacles.obstacles as obstacles
+        target_as_obstacle = importlib.import_module(f'planner.techniques.{config.strategy}').Planner.target_as_obstacle     
+        Obstacles = obstacles.Obstacles(Targets.targets, cfg.get_config(config._data, 'obstacles'), config.dimens, target_as_obstacle, rng)  
+
         # instatiate any learning
         # -----------------------
         import learner.conductor
@@ -90,7 +95,6 @@ class Controller:
         # now import the planners (leverage polymorphism as much as possible)
         self.planners            = {} 
         kwargs_init = {'states': state, 'rng': rng} 
-        import importlib
         if config.strategy == 'lemniscates':
                 from planner.techniques import encirclement 
                 from planner.techniques import lemniscates

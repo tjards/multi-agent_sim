@@ -25,6 +25,7 @@ class Planner(BasePlanner):
 
     # obstacles
     uses_obstacle_avoidance = True
+    target_as_obstacle      = True
 
     def __init__(self, config, **kwargs):
         super().__init__(config, **kwargs)
