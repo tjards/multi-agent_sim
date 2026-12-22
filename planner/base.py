@@ -56,7 +56,8 @@ class BasePlanner(ABC):
         # interactions
         self.sensor_range_matrix    = 0* np.ones((nAgents, nAgents)) # matrix representing range at which neighbours can sense: currently, "r_matrix"
         self.interaction_graph      = None # Graph representation for the purpose of interactions: currently, "A"
-
+        self.directional_graph      = False
+        
         # connections 
         self.connection_range_matrix    = 0 * np.ones((nAgents, nAgents)) # matrix representing range at which neighbours are connected (could be same as sensor range, but not necessarily): currently, "lattice"
         self.connection_graph           = None # Graph representation for the purpose of connections: currently, "A_connectivity"
@@ -96,14 +97,12 @@ class BasePlanner(ABC):
     # ================= #
 
     @abstractmethod
-    def compute_cmd(self, states, targets, index, **kwargs):
+    def compute_cmd(self, index):
         """
         Compute control command for an agent
+        Note that states... etc are all self.vars (above) in the planner
         Args:
-            states: Agents position/velocity 
-            targets: Targets positions/velocities (per agent)
             index: Agent index to compute command for 
-            **kwargs: Strategy-specific parameters (e.g., obstacle, centroid, trajectory, walls, etc.)
         """
         pass
 
@@ -116,12 +115,9 @@ class BasePlanner(ABC):
     def build_learners(config, nAgents, rng):
         return {}
 
-    # update learning (if required)
-    def update_learning(self, **kwargs):
-        pass
 
     # we can differentiate between updating the trajectory (states) and producing commands (accelerations)
-    def update_trajectory(self, Trajectory, targets, **kwargs):
+    def update_trajectory(self, Trajectory, state, targets, t, i):
 
         '''
          Currently in trajectory.py, but, given dependencies, it might make more sense to have it here
@@ -138,6 +134,16 @@ class BasePlanner(ABC):
 
         self.interaction_graph = A_interaction
         self.connection_graph = A_connectivity
+
+    # update the learners
+    def learn(self, k_node):
+
+        pass
+
+    # change the lattice (ranges of connections)
+    def adjust_lattice(self, lattice):
+        
+        return lattice
 
     # generic function for adjusting roles of agents (nominally, if other than pins)
     def adjust_roles(self, roles):

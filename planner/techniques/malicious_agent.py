@@ -201,7 +201,7 @@ class Planner(BasePlanner):
     
     # identify malicious agent and build layers
     # -----------------------------------------
-    def build_layers(self, states_q, states_p, k_node, **kwargs):
+    def build_layers(self, states_q, states_p, k_node):
         
         A               = self.interaction_graph #kwargs['A']
         #A               = kwargs['A_connectivity'] 
@@ -261,7 +261,10 @@ class Planner(BasePlanner):
     # compute commands (Eqn (12) from [1] )
     # -------------------------------------
     #def compute_cmd(self, targets, states_q, states_p, k_node, **kwargs):
-    def compute_cmd(self, states, targets, index, **kwargs):
+    def compute_cmd(self, index):
+
+        states  = self.state          # all agents (sensed this step)
+        targets = self.trajectory     # desired states, per agent
         
         # extract stuff
         A               = self.interaction_graph #kwargs['A']
@@ -275,7 +278,7 @@ class Planner(BasePlanner):
         
         # upon first assembly, build layers
         if np.sum(pin_matrix) == 1 and self.assembled == 0:           
-            self.build_layers(states_q, states_p, k_node, **kwargs)
+            self.build_layers(states_q, states_p, k_node)
             
         # set parameters for friendly or malicious agent
         if self.status[k_node] == 'friendly':

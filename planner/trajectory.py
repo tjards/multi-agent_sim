@@ -28,11 +28,9 @@ class Trajectory:
     def load_planners(self, planners):
         self.planners = planners
 
-    def update(self, tactic_type, state, targets, **kwargs):
+    def update(self, tactic_type, state, targets, t, i):
 
-        kwargs['state'] = state
-
-        self.planners[tactic_type].update_trajectory(self, targets, **kwargs)
+        self.planners[tactic_type].update_trajectory(self, state, targets, t, i)
 
 
   

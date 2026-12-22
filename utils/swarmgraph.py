@@ -49,7 +49,8 @@ class Swarmgraph:
 
     # update A
     # --------
-    def update_A(self, data, r_matrix, **kwargs):
+    #def update_A(self, data, r_matrix, **kwargs):
+    def update_A(self, data, r_matrix, aperture=None, headings=None):
         
         # reset
         self.A[:,:] = 0    
@@ -84,8 +85,9 @@ class Swarmgraph:
                         
                          # if using directional criteria 
                         if self.criteria_table['aperature']:
-                            sensor_aperature = kwargs.get('aperature')
-                            headings    = kwargs.get('quads_headings')
+                            #sensor_aperature = kwargs.get('aperature')
+                            #headings    = kwargs.get('quads_headings')
+                            sensor_aperature = aperture
                             # if there are no heads, set to zero
                             if headings is None:
                                 headings = np.zeros((1, self.nNodes))
@@ -178,10 +180,12 @@ class Swarmgraph:
             self.components = components
 
 
-    def update_pins(self, data, r_matrix, method, **kwargs):
+    #def update_pins(self, data, r_matrix, method, **kwargs):
+    def update_pins(self, data, r_matrix, method, aperture=None, headings=None):
         
         # update graph info
-        self.update_A(data, r_matrix, **kwargs)
+        #self.update_A(data, r_matrix, **kwargs)
+        self.update_A(data, r_matrix, aperture, headings)
         self.find_connected_components()
         self.local_k_connectivity = local_k_connectivity(self.A, len(self.A), -1)
         

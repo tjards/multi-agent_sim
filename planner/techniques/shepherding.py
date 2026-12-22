@@ -214,16 +214,12 @@ class Planner(BasePlanner):
 
     # compute commands (called from outside)
     # ----------------
-    def compute_cmd(self, states, targets, index, **kwargs):
+    def compute_cmd(self, index):
         
         # store the agent being examined
         i = index
         self.i = i
-        
-        # store the targets
-        #self.targets = Targets.targets[0:3,:]
-        self.targets = targets[0:3,:]
-        
+                
         # compute the separations
         self.compute_seps()
         
@@ -352,7 +348,8 @@ class Planner(BasePlanner):
     
             # compute the normalized vector between closest in herd and target 
             #v = np.divide(outer.state[0:3,closest_herd]-outer.targets[0:3,outer.i],np.linalg.norm(outer.state[0:3,closest_herd]-outer.targets[0:3,outer.i])) 
-            v = unit(outer.state[0:3,closest_herd]-outer.targets[0:3,outer.i]) #cover target overfly
+            #v = unit(outer.state[0:3,closest_herd]-outer.targets[0:3,outer.i]) #cover target overfly
+            v = unit(outer.state[0:3,closest_herd]-outer.trajectory[0:3,outer.i]) #cover target overfly
 
      
             # compute the desired location to shepherd (based on closets hearder)

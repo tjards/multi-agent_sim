@@ -96,13 +96,14 @@ class Planner(BasePlanner):
         self.sensor_range_matrix = self.r_max * np.ones((nAgents, nAgents))
         self.connection_range_matrix = self.d * np.ones((nAgents, nAgents))
 
-    def update_trajectory(self, Trajectory, targets, **kwargs):
-
-        state = kwargs.get('state')
+    def update_trajectory(self, Trajectory, state, targets, t, i):
 
         Trajectory.trajectory, _, _ = self.encircle_target(targets, state)
                           
-    def compute_cmd(self, states, targets, index, **kwargs):
+    def compute_cmd(self, index):
+
+        states  = self.state          # all agents (sensed this step)
+        targets = self.trajectory     # desired states, per agent
 
         # extract
         states_q        = states[0:3, :]    # positions

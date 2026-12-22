@@ -167,7 +167,10 @@ class Planner(BasePlanner):
         return targets 
 
     #def compute_cmd(self, states_q, states_p, targets_enc, targets_v_enc, k_node):
-    def compute_cmd(self, states, targets, index, **kwargs):
+    def compute_cmd(self, index):
+
+        states  = self.state          # all agents (sensed this step)
+        targets = self.trajectory     # desired states, per agent
 
         # extract
         states_q        = states[0:3, :]    # positions
@@ -181,13 +184,29 @@ class Planner(BasePlanner):
         
         return u_enc[:,k_node]
 
-    def update_trajectory(self, Trajectory, targets, **kwargs):
+    def learn(self, k_node):
+        if 'lemni_CALA_xz' in self.learners:
+            self.learners['lemni_CALA_xz'].learn_lemni(
+                state=k_node,
+                state_array=self.state,
+                centroid=self.centroid,
+                focal=self.targets[0:3,k_node],
+                target=self.obstacles,
+                neighbours=self.neighbours,
+                mode = 'xz',
+                allow_ext_reward = False, 
+                ext_reward = 0
+                )
 
-        state   = kwargs.get('state')
-        t       = kwargs.get('t')
-        i       = kwargs.get('i')
-        learn_actions = kwargs.get('lemni_learn_actions')
-        
+    def update_trajectory(self, Trajectory, state, targets, t, i):
+
+        # pull out learned action and use it adjust
+        if 'lemni_CALA_xz' in self.learners:
+            learn_actions = {'xz': self.learners['lemni_CALA_xz'].action_set}
+        else:
+            learn_actions = {'xz': np.zeros((2*self.nVeh))}
+        self.neighbours = Trajectory.sorted_neighs
+
         Trajectory.trajectory, Trajectory.lemni, Trajectory.sorted_neighs = self.lemni_target(state, targets, i, t, learn_actions)
 
     def lemni_target(self, state,targets,i,t, learn_actions_coupled):    

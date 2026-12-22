@@ -120,15 +120,18 @@ class Planner(BasePlanner):
     def return_ranges(self):
         return self.d
     
-    def compute_cmd(self, states, targets, index, **kwargs):
+    def compute_cmd(self, index):
+
+        states  = self.state          # all agents (sensed this step)
+        targets = self.trajectory     # desired states, per agent
     
         # Extract 
-        states_q = states[0:3, :]      # positions
-        states_p = states[3:6, :]      # velocities
-        targets_q = targets[0:3, :]    # target positions
-        targets_p = targets[3:6, :]    # target velocities
-        obstacles = kwargs.get('obstacles_plus')
-        walls = kwargs.get('walls')
+        states_q    = states[0:3, :]      # positions
+        states_p    = states[3:6, :]      # velocities
+        targets_q   = targets[0:3, :]    # target positions
+        targets_p   = targets[3:6, :]    # target velocities
+        obstacles   = self.obstacles
+        walls       = self.walls
         k_node = index
         
         # three force components

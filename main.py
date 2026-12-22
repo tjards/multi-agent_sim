@@ -43,11 +43,9 @@ def simulate(config):
     #%% build the system
     # ------------------
     import orchestrator
-    import learner.conductor
 
     Agents, Targets, Trajectory, Obstacles, Learners = orchestrator.build_system(config, rng)    # primary components 
-    Controller = orchestrator.Controller(config, Agents.state, Learners, rng)                              # controller (includes planners and mixers)
-    #Controller.learning_agents(config.strategy, Learners)                                   # load learning agents
+    Controller = orchestrator.Controller(config, Agents.state, Learners, rng)                              # controller (includes planners and mixers)                            # load learning agents
     Trajectory.load_planners(Controller.planners)                                           # link controller to trajectory 
 
     #%% initialize the data store
@@ -65,11 +63,7 @@ def simulate(config):
         print('starting simulation with ',config.nAgents,' agents.')
 
     while round(t,3) < config.Tf:
-        
-        # initialize keyword arguments
-        # ----------------------------
-        kwargs = {}
-        
+                
         # Evolve the target
         # -----------------    
         Targets.evolve(t)
@@ -97,24 +91,21 @@ def simulate(config):
         
         # Update learning 
         # ---------------
-        kwargs = learner.conductor.update_args(Agents, Controller, config.strategy, kwargs)
+        # now done in planners
 
         # Compute Trajectory
         # --------------------
-
-        kwargs['sorted_neighs'] = Trajectory.sorted_neighs
-        kwargs['i'] = i
-        kwargs['t'] = t
-
-        Trajectory.update(config.strategy, Agents.state, Targets.targets, **kwargs)
-                            
+        Trajectory.update(config.strategy, Agents.state, Targets.targets, t, i)
+            
         # Compute the commads (next step)
-        # --------------------------------  
-        if config.strategy == 'pinning_lattice' and config.dynamics == 'quadcopter':
-            kwargs['quads_headings'] = Agents.quads_headings
-                        
-        Controller.commands(Agents.state, config.strategy, Agents.centroid, Targets.targets, Obstacles.obstacles_plus, Obstacles.walls, Trajectory.trajectory, config.dynamics, **kwargs) 
-
+        # -------------------------------- 
+        # heading - this is messy, pull this internally from agents later
+        if config.dynamics == 'quadcopter':
+            headings = Agents.quads_headings 
+        else:
+            headings  = None    
+        Controller.commands(Agents.state, config.strategy, Agents.centroid, Targets.targets, Obstacles.obstacles_plus, Obstacles.walls, Trajectory.trajectory, headings)
+          
     return Database, Controller 
 
 # entry point: simulator + analysis

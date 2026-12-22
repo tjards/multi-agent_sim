@@ -34,7 +34,7 @@ import importlib
 # imports (custom)
 import utils.swarmgraph as graphical 
 import config.config as cfg
-import learner.conductor
+
 
 #%% Build the system
 # ------------------
@@ -113,6 +113,8 @@ class Controller:
         self.Graphs                 = graphical.Swarmgraph(state, criteria_table)  
         self.Graphs_connectivity    = graphical.Swarmgraph(state, criteria_table)
         self.sensor_aperature       = cfg.get_config(config._data, 'orchestrator.sensor_aperature')  
+        self.planners[config.strategy].directional_graph = self.Graphs.directional_graph     
+
 
         # parameters used to update graphs and pins 
         self.r_matrix       = self.planners[config.strategy].sensor_range_matrix        # range at which agents can sense each other 
@@ -120,7 +122,7 @@ class Controller:
         self.pin_matrix     = self.planners[config.strategy].pin_assignments            # initialize the pin matrix based on the planner (if applicable)
 
     # update connections and pins 
-    def update_connections(self, state, tactic_type, **kwargs_cmd):
+    def update_connections(self, state, tactic_type, headings = None):
 
         self.counter += 1                    # increment the counter 
 
@@ -136,10 +138,10 @@ class Controller:
             self.planners[tactic_type].connection_range_matrix = self.lattice
 
             # update the graphs
-            self.Graphs.update_A(state[0:3,:], self.r_matrix, **kwargs_cmd)
-            self.Graphs_connectivity.update_A(state[0:3,:], self.lattice+self.connectivity_slack, **kwargs_cmd)
+            self.Graphs.update_A(state[0:3,:], self.r_matrix, headings)
+            self.Graphs_connectivity.update_A(state[0:3,:], self.lattice+self.connectivity_slack, self.sensor_aperature, headings)
             self.Graphs.find_connected_components()
-            self.Graphs.update_pins(state[0:3,:], self.r_matrix, self.config.pin_selection_method, **kwargs_cmd)
+            self.Graphs.update_pins(state[0:3,:], self.r_matrix, self.config.pin_selection_method, self.sensor_aperature, headings)
             self.pin_matrix = self.Graphs.pin_matrix
 
             # load updated graphs and pins into the planner
@@ -149,46 +151,21 @@ class Controller:
         
     # define commands
     # --------------- 
-    def commands(self, state, tactic_type, centroid, targets, obstacles_plus, walls, trajectory, dynamics_type, **kwargs_cmd):  
-        
+    def commands(self, state, tactic_type, centroid, targets, obstacles_plus, walls, trajectory, headings=None):
         # initialize 
         cmd_i = np.zeros((3,state[0:3,:].shape[1]))     # store the commands
         u_obs = np.zeros((3,state[0:3,:].shape[1]))     # obstacles 
 
-        # ************* #
-        # ARGUMENTS     #
-        # ************* #
 
-        # let planner sense the environment (maybe move outside later)
-        self.planners[tactic_type].sense(state, targets, trajectory, centroid, obstacles_plus, walls, kwargs_cmd.get('quads_headings'))
-        
-        # Update arguments needed below 
-        kwargs_cmd['centroid']          = centroid 
-        kwargs_cmd['obstacles_plus']    = obstacles_plus
-        kwargs_cmd['walls']             = walls
-        kwargs_cmd['aperature']         = self.sensor_aperature   
+        # sense        
+        self.planners[tactic_type].sense(state, targets, trajectory, centroid, obstacles_plus, walls, headings)
 
-        # pinning has a lot of unique needs
-        if tactic_type == 'pinning_lattice':
-
-            # parameters from consensus class
-            if 'consensus_lattice' in self.Learners:
-                kwargs_cmd['d_weighted'] = self.Learners['consensus_lattice'].d_weighted
-            # or just pass the current lattice parameters
-            else:
-                kwargs_cmd['d_weighted'] = self.lattice # redundant below
-            
-            # pass in args required for learning
-            kwargs_cmd = learner.conductor.pinning_update_args(self, kwargs_cmd)
-            kwargs_cmd['directional_graph']         = self.Graphs.directional_graph
-            kwargs_cmd['local_k_connectivity']      = self.Graphs.local_k_connectivity
-        
 
         # ************* #
         # GRAPH UPDATES #
         # ************* #
     
-        self.update_connections(state, tactic_type, **kwargs_cmd)
+        self.update_connections(state, tactic_type, headings)
   
         # *************** #
         # COMMAND UPDATES #
@@ -199,7 +176,7 @@ class Controller:
         for k_node in range(state[0:3,:].shape[1]):
 
             # compute the planner command for this node
-            cmd_i[:,k_node] = self.planners[tactic_type].compute_cmd(state[0:6,:], trajectory[0:6,:], k_node, **kwargs_cmd)
+            cmd_i[:,k_node] = self.planners[tactic_type].compute_cmd(k_node)
 
             # compute the obstacle avoidance command for this node (if applicable)
             if self.planners[tactic_type].uses_obstacle_avoidance:
@@ -210,14 +187,8 @@ class Controller:
             #  Learning updates  #
             # ****************** # 
 
-            # pinning lattice learning update (if applicable)
-            if tactic_type == 'pinning_lattice':
-                 learner.conductor.pinning_update_lattice(self)
-            
-            # lemniscate orientation learn
-            if tactic_type == 'lemniscates':
-                learner.conductor.lemniscate_update(self, state, targets, k_node, **kwargs_cmd)
-            
+            self.planners[tactic_type].learn(k_node)
+
             # ******* #
             #  Mixer  #
             # ******* # 
@@ -229,6 +200,8 @@ class Controller:
                 print('warning, 3D cmds in 2D at node ', k_node)
                 print(self.cmd[2,k_node])    
 
+        # planner may adjust the lattice 
+        self.lattice    = self.planners[tactic_type].adjust_lattice(self.lattice)
 
         # planners may make adjustments to their pins based on roles (consider a separate self.roles in base)
         self.pin_matrix = self.planners[tactic_type].adjust_roles(self.pin_matrix)

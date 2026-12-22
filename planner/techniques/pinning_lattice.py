@@ -121,12 +121,11 @@ class Planner(BasePlanner):
         
     # form the lattice
     # -----------------
-    def compute_cmd_a(self,states_q, states_p, targets, targets_v, k_node, **kwargs):   
+    def compute_cmd_a(self,states_q, states_p, targets, targets_v, k_node, headings):   
         
         # pull out the args 
-        headings                = kwargs.get('quads_headings')
-        consensus_agent         = kwargs.get('consensus_lattice') 
-        directional             = kwargs.get('directional_graph')
+        consensus_agent         = self.learners.get('consensus_lattice')
+        directional             = self.directional_graph
         A                       = self.interaction_graph #= kwargs.get('A')
        
         # directional mode needs headings
@@ -210,29 +209,39 @@ class Planner(BasePlanner):
     
         return u_nav[:,k_node]
 
+    # lattice gets adjusted if learning 
+    def adjust_lattice(self, lattice):
+        if 'consensus_lattice' in self.learners:
+            return self.learners['consensus_lattice'].d_weighted
+        return lattice
+
+
     # consolidate control signals
     # ---------------------------
-    def compute_cmd(self, states, targets, index, **kwargs):
+    def compute_cmd(self, index):
+
+        states  = self.state          # all agents (sensed this step)
+        targets = self.trajectory     # desired states, per agent
 
         # Extract from states
         states_q    = states[0:3, :]      # positions
         states_p    = states[3:6, :]      # velocities
         targets_q   = targets[0:3, :]    # target positions
         targets_v   = targets[3:6, :]    # target velocities
-        obstacles   = kwargs.get('obstacles_plus')
-        walls       = kwargs.get('walls')
+        obstacles   = self.obstacles
+        walls       = self.walls
         k_node      = index
-        directional = kwargs.get('directional_graph')
+        directional = self.directional_graph
+        headings    = self.headings
         
         # ensure there are heading available, if needed
-        if directional and kwargs.get('quads_headings') is None:
-            kwargs['quads_headings'] = np.zeros((states_q.shape[1])).reshape(1,states_q.shape[1])
-            #print('no headings avail, assuming 0')
-                
+        if directional and headings is None:
+            headings = np.zeros((states_q.shape[1])).reshape(1,states_q.shape[1])
+                    
         # initialize 
         cmd_i = np.zeros((3,states_q.shape[1]))
         
-        u_int = self.compute_cmd_a(states_q, states_p, targets_q, targets_v, k_node, **kwargs) # 0 is a placeholder for reward signal
+        u_int = self.compute_cmd_a(states_q, states_p, targets_q, targets_v, k_node, headings) # 0 is a placeholder for reward signal
         u_obs = self.compute_cmd_b(states_q, states_p, obstacles, walls, k_node)
         u_nav = self.compute_cmd_g(states_q, states_p, targets_q, targets_v, k_node, self.pin_assignments)
         

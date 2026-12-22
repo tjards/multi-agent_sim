@@ -116,13 +116,16 @@ class Planner(BasePlanner):
 
     # this is run for each node
     #def compute_cmd(self,targets, centroid, states_q, states_p, k_node):
-    def compute_cmd(self, states, targets, index, **kwargs):
+    def compute_cmd(self, index):
+
+        states  = self.state          # all agents (sensed this step)
+        targets = self.trajectory     # desired states, per agent
 
         # extract
         states_q = states[0:3, :]      # positions
         states_p = states[3:6, :]      # velocities
         targets_q = targets[0:3, :]    # target positions
-        centroid = kwargs.get('centroid')
+        centroid = self.centroid
         k_node = index
 
         #initialize commands 
