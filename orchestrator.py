@@ -95,15 +95,10 @@ class Controller:
         # now import the planners (leverage polymorphism as much as possible)
         self.planners            = {} 
         kwargs_init = {'states': state, 'rng': rng} 
-        if config.strategy == 'lemniscates':
-                from planner.techniques import encirclement 
-                from planner.techniques import lemniscates
-                self.planners['encirclement']       = encirclement.Planner(config._data)
-                embedding                           = {'encirclement': self.planners['encirclement']}
-                self.planners['lemniscates']        = lemniscates.Planner(config._data, **embedding)
-        else:
-            planner_module                  = importlib.import_module(f'planner.techniques.{config.strategy}')
-            self.planners[config.strategy]  = planner_module.Planner(config._data,**kwargs_init)
+        
+        planner_module                  = importlib.import_module(f'planner.techniques.{config.strategy}')
+        self.planners[config.strategy]  = planner_module.Planner(config._data,**kwargs_init)
+        
         obstacle_avoidance_module = importlib.import_module(f'planner.techniques.{config.obstacle_avoidance_strategy}')
         self.planners['obstacle_avoidance'] = obstacle_avoidance_module.Planner(config._data) 
         

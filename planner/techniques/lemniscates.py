@@ -81,6 +81,7 @@ def twist_explicit(twist, lemni_type = 3, invert = False):
 
 
 from planner.base import BasePlanner 
+from planner.techniques import encirclement
 class Planner(BasePlanner):
 
     # obstacles
@@ -101,8 +102,8 @@ class Planner(BasePlanner):
         self.nVeh               = cfg.get_config(config_data, 'agents.nAgents')
         self.last_twist         = np.zeros([2, self.nVeh])  # initialize twist storage
 
-        # encirclement parameters we'll use
-        self.circle = kwargs.get('encirclement')  
+        # encirclement parameters we'll use (this is the embedding)
+        self.circle = encirclement.Planner(config_data)  
 
         # can be tuned
         self.unit_lem    = quat.rotate(self.circle.quat_0, np.array([1, 0, 0]).reshape((3, 1)))     # x-axis reference
