@@ -221,9 +221,6 @@ class Controller:
             if self.planners[tactic_type].uses_obstacle_avoidance:
                 u_obs[:,k_node] = self.planners['obstacle_avoidance'].compute_cmd_b(state[0:3,:], state[3:6,:], obstacles_plus, walls, k_node)
 
-            # force pins to reflect shepherding (if applicable)
-            if tactic_type == 'shepherding':
-                self.pin_matrix[k_node, k_node] = self.planners['shepherding'].index[k_node]
 
             # ****************** #
             #  Learning updates  #
@@ -247,7 +244,11 @@ class Controller:
                 
                 print('warning, 3D cmds in 2D at node ', k_node)
                 print(self.cmd[2,k_node])    
-                
+
+
+        # planners may make adjustments to their pins based on roles (consider a separate self.roles in base)
+        self.pin_matrix = self.planners[tactic_type].adjust_roles(self.pin_matrix)
+
         # update the commands
         self.cmd = copy.deepcopy(cmd_i) 
         

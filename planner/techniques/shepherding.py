@@ -206,7 +206,12 @@ class Planner(BasePlanner):
         # random, for now (later, based on conditions)
         self.index = list(np.concatenate((np.ones(self.nShepherds, dtype=int), np.zeros(self.nHerd, dtype=int))))
     
-        
+    # adjust roles (we store in pin matrix later, consider creating new base for role)
+    def adjust_roles(self, roles):
+        for k in range(self.nAgents):
+            roles[k, k] = self.index[k]
+        return roles
+
     # compute commands (called from outside)
     # ----------------
     def compute_cmd(self, states, targets, index, **kwargs):

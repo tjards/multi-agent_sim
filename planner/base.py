@@ -129,6 +129,11 @@ class BasePlanner(ABC):
         self.interaction_graph = A_interaction
         self.connection_graph = A_connectivity
 
+    # generic function for adjusting roles of agents (nominally, if other than pins)
+    def adjust_roles(self, roles):
+
+        return roles
+
     # update the pin assignments (if required)
     def update_pins(self, pin_matrix, **kwargs):
 
