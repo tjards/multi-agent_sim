@@ -46,8 +46,8 @@ def simulate(config):
     import learner.conductor
 
     Agents, Targets, Trajectory, Obstacles, Learners = orchestrator.build_system(config, rng)    # primary components 
-    Controller = orchestrator.Controller(config, Agents.state, rng)                              # controller (includes planners and mixers)
-    Controller.learning_agents(config.strategy, Learners)                                   # load learning agents
+    Controller = orchestrator.Controller(config, Agents.state, Learners, rng)                              # controller (includes planners and mixers)
+    #Controller.learning_agents(config.strategy, Learners)                                   # load learning agents
     Trajectory.load_planners(Controller.planners)                                           # link controller to trajectory 
 
     #%% initialize the data store

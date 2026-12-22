@@ -62,6 +62,16 @@ from planner.techniques import pinning_gradients_others
 
 from planner.base import BasePlanner
 class Planner(BasePlanner):
+
+    @staticmethod
+    def build_learners(config, nAgents, rng):
+        learners = {}
+        pinning_config = config['planner']['techniques']['pinning_lattice']
+        if pinning_config['hetero_lattice'] == 1:
+            import learner.consensus_lattice as consensus_lattice
+            learners['consensus_lattice'] = consensus_lattice.Consensuser(nAgents, 1, pinning_config['d_min'], pinning_config['d'], pinning_config['r_max'], rng)
+        return learners
+
     def __init__(self, config, **kwargs):
         super().__init__(config, **kwargs)
   

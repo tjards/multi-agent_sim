@@ -56,17 +56,18 @@ def build_system(config, rng):
         # -----------------------
         import planner.trajectory as trajectory
         Trajectory = trajectory.Trajectory(config.strategy, Targets.targets, config.nAgents)
+        planner_class = importlib.import_module(f'planner.techniques.{config.strategy}').Planner
 
         # instantiate the obstacles 
         # -------------------------
         import obstacles.obstacles as obstacles
-        target_as_obstacle = importlib.import_module(f'planner.techniques.{config.strategy}').Planner.target_as_obstacle     
+        target_as_obstacle = planner_class.target_as_obstacle     
         Obstacles = obstacles.Obstacles(Targets.targets, cfg.get_config(config._data, 'obstacles'), config.dimens, target_as_obstacle, rng)  
 
         # instatiate any learning
         # -----------------------
-        import learner.conductor
-        Learners = learner.conductor.initialize(Agents, config.strategy, config.Ts, config._data, rng)
+        Learners = planner_class.build_learners(config._data, config.nAgents, rng)
+
                 
     return Agents, Targets, Trajectory, Obstacles, Learners
 
@@ -74,7 +75,7 @@ def build_system(config, rng):
 # -------------------
 class Controller:
     
-    def __init__(self, config, state, rng):
+    def __init__(self, config, state, learners, rng):
 
         # store config
         self.config = config
@@ -94,7 +95,8 @@ class Controller:
 
         # now import the planners (leverage polymorphism as much as possible)
         self.planners            = {} 
-        kwargs_init = {'states': state, 'rng': rng} 
+        kwargs_init = {'states': state, 'learners': learners, 'rng': rng} 
+        self.Learners = learners
         
         planner_module                  = importlib.import_module(f'planner.techniques.{config.strategy}')
         self.planners[config.strategy]  = planner_module.Planner(config._data,**kwargs_init)
@@ -144,19 +146,6 @@ class Controller:
             self.planners[tactic_type].update_graphs(A_interaction=self.Graphs.A, A_connectivity=self.Graphs_connectivity.A) 
             self.planners[tactic_type].pin_assignments = self.pin_matrix
 
-
-    # integrate learning agents (learning updates happen at the Controller object)
-    # ----------------------------
-    def learning_agents(self, tactic_type, Learners):
-        
-        self.Learners = {}
-
-        for name, learner_obj in Learners.items():
-            self.Learners[name] = learner_obj
-
-        if not self.Learners:
-            print('Note: controller has no learning agents')
-        
         
     # define commands
     # --------------- 

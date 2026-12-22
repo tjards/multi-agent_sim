@@ -86,6 +86,16 @@ class Planner(BasePlanner):
 
     # obstacles
     uses_obstacle_avoidance = True
+
+    @staticmethod
+    def build_learners(config, nAgents, rng):
+        learners = {}
+        if config['planner']['techniques']['lemniscates'].get('learning') == 'CALA':
+            import learner.CALA_control as lemni_CALA
+            learners['lemni_CALA_xz'] = lemni_CALA.CALA(config, rng)
+        return learners
+
+
     
     def __init__(self, config_data, **kwargs):
         super().__init__(config_data, **kwargs)

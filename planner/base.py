@@ -51,6 +51,7 @@ class BasePlanner(ABC):
         self.Ts = None # sample rate (will be set by controller)
         self.rng = kwargs.get('rng')
         nAgents = cfg.get_config(config, 'agents.nAgents')
+        self.learners = kwargs.get('learners', {})     
 
         # interactions
         self.sensor_range_matrix    = 0* np.ones((nAgents, nAgents)) # matrix representing range at which neighbours can sense: currently, "r_matrix"
@@ -110,6 +111,15 @@ class BasePlanner(ABC):
     # OPTIONAL METHODS #
     # ================ #
 
+    # each can build its own learners
+    @staticmethod
+    def build_learners(config, nAgents, rng):
+        return {}
+
+    # update learning (if required)
+    def update_learning(self, **kwargs):
+        pass
+
     # we can differentiate between updating the trajectory (states) and producing commands (accelerations)
     def update_trajectory(self, Trajectory, targets, **kwargs):
 
@@ -138,11 +148,6 @@ class BasePlanner(ABC):
     def update_pins(self, pin_matrix, **kwargs):
 
         self.pin_assignments = pin_matrix
-
-    # update learning (if required)
-    def update_learning(self, **kwargs):
-
-        pass
 
     # return planner-specific parameters (if required)
     def get_params(self):
