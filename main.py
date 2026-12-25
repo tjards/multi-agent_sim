@@ -126,7 +126,9 @@ def main(profile='default'):
         print('saving data.')
 
     # record the flight data 
+    os.makedirs(data_directory, exist_ok=True)
     data_manager.save_data_HDF5(Database, data_file_path)
+    
     # record the config 
     with open(os.path.join(data_directory, 'config.json'), 'w') as f:     
         json.dump(config._data, f, indent=4)

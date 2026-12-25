@@ -235,7 +235,10 @@
     },
     "data": {
         "data_dir": "data/data/",
-        "data_file": "data.h5"
+        "data_file": "data.h5",
+        "plots_dir": "visualization/plots",
+        "animation_file": "visualization/animations/animation.gif",
+        "experiments_dir": "experiments"
     },
     "visualization": {
         "plot_results": true,

@@ -42,6 +42,27 @@ def test_rejects_missing_technique():
         Config(data=data)
 
 
+# techniques reject unsupported dimension
+@pytest.mark.parametrize("strategy", ['lemniscates', 'malicious_agent'])
+def test_rejects_unsupported_dimens(strategy):
+    data = load_profile('default')
+    data['simulation']['strategy'] = strategy
+    data['simulation']['dimens'] = 2
+    data['planner']['techniques'][strategy] = {}
+    data['planner']['techniques']['encirclement'] = {}
+    with pytest.raises(ValueError, match="dimensions supported"):
+        Config(data=data)
+
+# techniques own rules are checked 
+def test_rejects_technique_rule():
+    data = load_profile('default')
+    data['simulation']['strategy'] = 'lemniscates'
+    data['simulation']['dimens'] = 3
+    data['planner']['techniques']['lemniscates'] = {'learning': 'Q'}
+    data['planner']['techniques']['encirclement'] = {}
+    with pytest.raises(ValueError, match="only CALA supported"):
+        Config(data=data)
+
 # ensure None/null for plots and animation reflected in config 
 def test_null_visualization(tmp_path, monkeypatch):
     import json

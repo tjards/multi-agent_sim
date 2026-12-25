@@ -21,6 +21,9 @@
         "connectivity_slack":        {"type": "float"},
         "data_dir":                  {"type": "str"},
         "data_file":                 {"type": "str"},
+        "plots_dir":                 {"type": "str"},
+        "animation_file":            {"type": "str"},
+        "experiments_dir":           {"type": "str"},
         "plot_results":              {"type": "bool"},
         "animate_results":           {"type": "bool"},
         "experimental_save":         {"type": "bool"}

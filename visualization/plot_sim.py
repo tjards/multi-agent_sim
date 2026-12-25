@@ -23,10 +23,11 @@ import os
 
 #%% paths
 # --------
-plots_directory = 'visualization/plots'
+#plots_directory = 'visualization/plots'
 
 #%% helper
-def handle_plot(fig, name, plots):
+#def handle_plot(fig, name, plots):
+def handle_plot(fig, name, plots, plots_directory):
     if plots['save']:
         fig.savefig(os.path.join(plots_directory, f"{name}.png"), dpi=300, bbox_inches='tight')
         plt.close(fig) if not plots['show'] else None
@@ -66,6 +67,7 @@ def find_connected_components(A):
 def plotMe(data_file_path, config):
 
     plots = config._data['visualization']['plots'] # flags which plots to do
+    plots_directory = config.plots_dir
 
     # delete old
     os.makedirs(plots_directory, exist_ok=True)
@@ -104,7 +106,7 @@ def plotMe(data_file_path, config):
         #ax.hlines(y=5, xmin=Ti, xmax=Tf, linewidth=1, color='r', linestyle='--')
         ax.grid()
         #plt.show()
-        handle_plot(fig, 'proximity', plots)
+        handle_plot(fig, 'proximity', plots, plots_directory)
 
     # ******************************
     # DISTANCES FROM TARGETS 
@@ -125,7 +127,7 @@ def plotMe(data_file_path, config):
                 title='Distance from Target')
         #plt.axhline(y = 5, color = 'k', linestyle = '--')
         #plt.show()
-        handle_plot(fig, 'distance_from_target', plots)
+        handle_plot(fig, 'distance_from_target', plots, plots_directory)
 
     # ******************************
     # MEAN DISTANCE FROM OBSTACLES 
@@ -158,7 +160,7 @@ def plotMe(data_file_path, config):
             #plt.axhline(y = 5, color = 'k', linestyle = '--')
             
             #plt.show()
-            handle_plot(fig, 'obstacles', plots)
+            handle_plot(fig, 'obstacles', plots, plots_directory)
                 
     # ******************************
     # LOCAL K-CONNECTIVITY
@@ -188,7 +190,7 @@ def plotMe(data_file_path, config):
         plt.xlabel('time [s]')
         plt.ylabel('local k-connectivity [mean +/- max/min]')
         #plt.show()
-        handle_plot(fig, 'k-connectivity', plots)
+        handle_plot(fig, 'k-connectivity', plots, plots_directory)
         
         
     # ******************************
@@ -231,7 +233,7 @@ def plotMe(data_file_path, config):
 
         ax.grid()
         fig.tight_layout()
-        handle_plot(fig, 'energy', plots)
+        handle_plot(fig, 'energy', plots, plots_directory)
     
     # ******************************
     # SPACING
@@ -272,7 +274,7 @@ def plotMe(data_file_path, config):
         ax.grid()
         #fig.savefig("test.png")
         #plt.show()
-        handle_plot(fig, 'spacing', plots)
+        handle_plot(fig, 'spacing', plots, plots_directory)
         
 
     # ******************************
@@ -320,7 +322,7 @@ def plotMe(data_file_path, config):
         ax.grid()
         #fig.savefig("test.png")
         #plt.show()
-        handle_plot(fig, 'constraints', plots)
+        handle_plot(fig, 'constraints', plots, plots_directory)
 
 
     # ******************************
@@ -411,7 +413,7 @@ def plotMe(data_file_path, config):
         plt.ylabel("Agent-Agent Index")
         plt.title("Separation Error Heatmap [m]")
         #plt.show()
-        handle_plot(fig, 'heatmap', plots)
+        handle_plot(fig, 'heatmap', plots, plots_directory)
         
         #plt.close(fig)
 

@@ -17,8 +17,8 @@ New version with improvements:
 from matplotlib import pyplot as plt
 import numpy as np
 from mpl_toolkits.mplot3d import Axes3D
+import os
 from matplotlib import animation
-#import os
 #import json
 from data import data_manager
 import config.config as cfg
@@ -747,7 +747,9 @@ def animateMe(data_file_path, config):
                                   interval=(Ts*100*numFrames))
     
     #plt.show()
-    ani.save('visualization/animations/animation.gif')
+    #ani.save('visualization/animations/animation.gif')
+    os.makedirs(os.path.dirname(config.animation_file), exist_ok=True)
+    ani.save(config.animation_file)
     
     if show_plot:
         plt.show()

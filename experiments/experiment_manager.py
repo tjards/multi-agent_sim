@@ -15,12 +15,15 @@ def save_experiment(config):
     config_src = os.path.join(config.data_dir, "config.json")      
     data_src   = os.path.join(config.data_dir, config.data_file)
     
-    anim_src   = os.path.join("visualization", "animations", "animation.gif")
-    plots_src  = os.path.join("visualization", "plots")
+    #anim_src   = os.path.join("visualization", "animations", "animation.gif")
+    #plots_src  = os.path.join("visualization", "plots")
+    anim_src   = config.animation_file
+    plots_src  = config.plots_dir
     
     # generate timestamped folder name with seconds
     timestamp = datetime.now().strftime("experiment_%y%m%d-%H%M%S")
-    base_folder = os.path.join("experiments", timestamp)
+    #base_folder = os.path.join("experiments", timestamp)
+    base_folder = os.path.join(config.experiments_dir, timestamp)
     
     # create the directory
     os.makedirs(base_folder, exist_ok=True)
