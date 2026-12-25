@@ -119,6 +119,11 @@ class BasePlanner(ABC):
     def build_learners(config, nAgents, rng):
         return {}
 
+    # check own config rules
+    @staticmethod
+    def check_config(config):
+        return []
+
 
     # we can differentiate between updating the trajectory (states) and producing commands (accelerations)
     def update_trajectory(self, Trajectory, state, targets, t, i):

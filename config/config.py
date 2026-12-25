@@ -184,24 +184,13 @@ def validate_configs(config):
         if need is not None and need not in techniques:
             problems.append(f"strategy {strategy} needs technique '{need}', add to profile")
 
-    # check dimensions supported 
+    # check the clanner configs 
     if planner is not None:
+        # dimensions
         if dimens not in planner.supported_dimens:
             problems.append(f"{strategy} dimensions supported: {list(planner.supported_dimens)}, not {dimens}")
-
-    # lemniscates is special 
-    if strategy == 'lemniscates':
-        lem_learn = techniques.get('lemniscates', {}).get('learning')
-        # if its anything but None
-        if lem_learn is not None:
-            # check it is set to supported type (CALA)
-            if lem_learn != 'CALA':
-                problems.append(f"lemniscates learning set to {lem_learn}, only CALA supported")
-            # then check CALA is loaded
-            elif 'CALA' not in config._data.get('learner', {}):
-                problems.append('lemniscates learning requires CALA, add to profile')
-
-
+        # internal config rules 
+        problems += planner.check_config(config._data)
 
     if problems:
         raise ValueError("invalid config(s): \n  " + "\n  ".join(problems))

@@ -93,6 +93,18 @@ class Planner(BasePlanner):
     # only supports 3D
     supported_dimens = (3,)
 
+    # for learning, only supports CALA (for now)
+    @staticmethod
+    def check_config(config):
+        problems = []
+        learning = config.get('planner', {}).get('techniques', {}).get('lemniscates', {}).get('learning')
+        if learning is not None:
+            if learning != 'CALA':
+                problems.append(f"lemniscates learning set to {learning}, only CALA supported")
+            elif 'CALA' not in config.get('learner', {}):
+                problems.append('lemniscates learning requires CALA, add to profile')
+        return problems
+
     @staticmethod
     def build_learners(config, nAgents, rng):
         learners = {}
