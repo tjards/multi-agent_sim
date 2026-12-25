@@ -31,6 +31,14 @@ def load_config(config_path):
 
     return config
 
+# load the planner configs (if it is allowed in the schema)
+def load_planner_class(strategy):
+    if strategy not in load_config(SCHEMA_PATH)['values']['strategy']['options']:
+        return None
+    import importlib
+    return importlib.import_module(f'planner.techniques.{strategy}').Planner
+
+
 # get configs 
 def get_config(configs, path):
 

@@ -32,6 +32,8 @@ class BasePlanner(ABC):
     uses_obstacle_avoidance = False
     # add the target to the obstacle list?
     target_as_obstacle      = False
+    # name to show in plots and animations (None defaults to the filename)
+    label                   = None
     
     def __init__(self, config, state=None, rng=None, learners=None):
 

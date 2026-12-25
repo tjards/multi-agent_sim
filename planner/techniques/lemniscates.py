@@ -86,6 +86,9 @@ class Planner(BasePlanner):
 
     # obstacles
     uses_obstacle_avoidance = True
+    
+    # label
+    label = 'lemniscates'
 
     @staticmethod
     def build_learners(config, nAgents, rng):

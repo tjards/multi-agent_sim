@@ -21,64 +21,12 @@ from matplotlib import animation
 #import os
 #import json
 from data import data_manager
-
-# # =============================================================================
-# # Configuration pulls
-# # =============================================================================
-
-# #config_path = os.path.join("config", "config.json")
-# config_path = os.path.join("data", "data", "config.json")
-# with open(config_path, 'r') as config_file:
-#     config = json.load(config_file)
-#     config_agents = config['agents']
-    
-#     # pull out a radius (if avail) for the active strategy
-#     current_strategy = config.get('simulation', {}).get('strategy', '')
-#     r_range = config.get('planner', {}).get('techniques', {}).get(current_strategy, {}).get('r_max', 0)
-
-
-# plot_quadcopter = 1 if config_agents.get('dynamics') == 'quadcopter' else 0
-
-# if plot_quadcopter:
-
-#     from agents import agents as agents_module
-#     all_quad_params = agents_module.quadcopter_params()
-#     quad_params = {
-#         "dxm": all_quad_params['dxm'],
-#         "dym": all_quad_params['dym'],
-#         "dzm": all_quad_params['dzm']
-#     }
+import config.config as cfg
 
 
 # # =============================================================================
 # # Plotting parameters
 # # =============================================================================
-# # Load animation-specific parameters
-# anim_config_path = os.path.join("config", "config_animation.json")
-# with open(anim_config_path, 'r') as config_file:
-#     anim_config = json.load(config_file)
-#     plotting_params = anim_config.get('plotting', {})
-
-# numFrames           = plotting_params.get('numFrames', 10)
-# tail                = plotting_params.get('tail', 500)
-# zoom                = plotting_params.get('zoom', 1)
-# zoom_axis           = plotting_params.get('zoom_axis', 10)
-# zoom_fixed          = plotting_params.get('zoom_fixed', 7)
-# pan                 = plotting_params.get('pan', 0)
-# connection          = plotting_params.get('connection', 1)
-# connection_thresh   = plotting_params.get('connection_thresh', 5.1)
-# updated_connections = plotting_params.get('updated_connections', 1)
-# head                = plotting_params.get('head', 1.0)
-# pins_overide        = plotting_params.get('pins_overide', 1)
-# showObs             = plotting_params.get('showObs', 1)
-# agent_shape         = plotting_params.get('agent_shape', 'prism')
-# prism_scale         = plotting_params.get('prism_scale', 1.0)
-# color_scheme        = plotting_params.get('color_scheme', ['blue', 'cyan', 'red', 'green', [1, 1, 0, 0.5], 'green'])
-# color_lattice       = plotting_params.get('color_lattice', ['grey', 'blue'])
-# color_projection    = plotting_params.get('color_projection', ['black', 'black'])
-# projection_plot     = plotting_params.get('projection_plot', True)
-# show_plot           = plotting_params.get('show_plot', True)
-# show_ranges         = plotting_params.get('show_ranges', False)
 
 '''
 Suggested parameters:
@@ -417,7 +365,6 @@ def update_connectivity(anim, i, pos, lattices, nVeh, lattices_connections, conn
 # =============================================================================
 # Main animation function with modularized update logic
 # =============================================================================
-#def animateMe(data_file_path, Ts, dimens, tactic_type):
 def animateMe(data_file_path, config):
 
     # pull out configs 
@@ -657,12 +604,8 @@ def animateMe(data_file_path, config):
     
     # set text labels for simulation mode and centroid distance
     cd = round(np.linalg.norm(centroid_all[0, :, 0].ravel() - targets_all[0, 0:3, 0]), 1)
-    if tactic_type == 'encirclement':
-        mode = 'Mode: Encirclement'
-    elif tactic_type == 'lemniscates':
-        mode = 'Mode: Closed Curves'
-    else:
-        mode = 'Mode: ' + tactic_type
+    label = cfg.load_planner_class(tactic_type).label
+    mode  = 'Mode: ' + (label if label is not None else tactic_type)
     
     if dimens == 3:
         titleTime = ax.text2D(0.05, 0.95, "", transform=ax.transAxes)

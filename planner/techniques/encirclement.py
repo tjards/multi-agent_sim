@@ -66,6 +66,8 @@ class Planner(BasePlanner):
 
     # obstacles
     uses_obstacle_avoidance = True
+    # label 
+    label = 'encirclement'
     
     def __init__(self, config_data, state=None, rng=None, learners=None):
         super().__init__(config_data, state, rng, learners)
