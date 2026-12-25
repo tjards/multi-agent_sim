@@ -172,6 +172,7 @@ def validate_configs(config):
     techniques  = config._data.get('planner', {}).get('techniques', {})
     strategy    = getattr(config, 'strategy', None)
     dimens      = getattr(config, 'dimens', None)
+    planner     = load_planner_class(strategy)  
 
     # pull the dependencies 
     needs      = [strategy]                                                # the planner strategy 
@@ -183,10 +184,13 @@ def validate_configs(config):
         if need is not None and need not in techniques:
             problems.append(f"strategy {strategy} needs technique '{need}', add to profile")
 
+    # check dimensions supported 
+    if planner is not None:
+        if dimens not in planner.supported_dimens:
+            problems.append(f"{strategy} dimensions supported: {list(planner.supported_dimens)}, not {dimens}")
+
     # lemniscates is special 
     if strategy == 'lemniscates':
-        if dimens == 2:         
-            problems.append("lemniscate trajectories not supported in 2D, as its a 3D structure")
         lem_learn = techniques.get('lemniscates', {}).get('learning')
         # if its anything but None
         if lem_learn is not None:
@@ -197,9 +201,7 @@ def validate_configs(config):
             elif 'CALA' not in config._data.get('learner', {}):
                 problems.append('lemniscates learning requires CALA, add to profile')
 
-    # other unsupported config combos
-    if dimens == 2 and strategy == 'malicious_agent':
-        problems.append("malicious agent not adapted for 2D (yet)")
+
 
     if problems:
         raise ValueError("invalid config(s): \n  " + "\n  ".join(problems))

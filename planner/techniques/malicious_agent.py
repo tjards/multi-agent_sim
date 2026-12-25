@@ -93,6 +93,10 @@ import config.config as cfg
 
 from planner.base import BasePlanner
 class Planner(BasePlanner):
+
+    # only supports 3D
+    supported_dimens = (3,) #tho, this should be easy to expand to 2D later
+
     def __init__(self, config_data, state=None, rng=None, learners=None):
         super().__init__(config_data, state, rng, learners)
         

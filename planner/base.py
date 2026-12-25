@@ -34,6 +34,8 @@ class BasePlanner(ABC):
     target_as_obstacle      = False
     # name to show in plots and animations (None defaults to the filename)
     label                   = None
+    # supported dimensions (2D, 3D, or both)
+    supported_dimens    = (2, 3)
     
     def __init__(self, config, state=None, rng=None, learners=None):
 

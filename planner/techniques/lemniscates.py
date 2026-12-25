@@ -90,6 +90,9 @@ class Planner(BasePlanner):
     # label
     label = 'lemniscates'
 
+    # only supports 3D
+    supported_dimens = (3,)
+
     @staticmethod
     def build_learners(config, nAgents, rng):
         learners = {}
