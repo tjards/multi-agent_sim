@@ -99,8 +99,13 @@ def load_profile(name):
     
     # add techiqaues
     techniques  = {}
-    requires    = load_config(SCHEMA_PATH)['requires']
-    names       = [profile['strategy'], profile['obstacle_avoidance']] + requires.get(profile['strategy'], [])
+    #requires    = load_config(SCHEMA_PATH)['requires']
+    #names       = [profile['strategy'], profile['obstacle_avoidance']] + requires.get(profile['strategy'], [])
+    planner     = load_planner_class(profile['strategy'])
+    requires    = planner.requires if planner is not None else []
+    names       = [profile['strategy'], profile['obstacle_avoidance']] + requires
+    
+    
     for technique in names:
         if technique not in techniques:                 
             techniques[technique] = load_fragment('techniques', technique)
@@ -177,7 +182,10 @@ def validate_configs(config):
     # pull the dependencies 
     needs      = [strategy]                                                # the planner strategy 
     needs      += [getattr(config, 'obstacle_avoidance_strategy', None)]   # the obstacle avoidance strategy 
-    needs      += schema['requires'].get(strategy, [])                     # any other explicit requirements 
+    #needs      += schema['requires'].get(strategy, [])                     # any other explicit requirements 
+    if planner is not None:
+        needs  += planner.requires 
+
 
     # now check them
     for need in needs:

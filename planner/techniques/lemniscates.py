@@ -93,6 +93,9 @@ class Planner(BasePlanner):
     # only supports 3D
     supported_dimens = (3,)
 
+    # requires encirclement technique
+    requires = ['encirclement']
+
     # for learning, only supports CALA (for now)
     @staticmethod
     def check_config(config):

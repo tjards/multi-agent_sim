@@ -51,11 +51,11 @@ import numpy as np
 
 # custom packages
 import config.config as cfg
-from planner.techniques.pinning_gradients_default import velocity_alignment as alignment_term
-from planner.techniques.pinning_gradients_default  import navigation as navigation_term
-from planner.techniques.pinning_gradients_default  import compute_cmd_b as obstacle_term
-from planner.techniques.pinning_gradients_default  import gradient as cohesion_term_default
-from planner.techniques import pinning_gradients_others
+from planner.techniques.utils.pinning_gradients_default import velocity_alignment as alignment_term
+from planner.techniques.utils.pinning_gradients_default import navigation as navigation_term
+from planner.techniques.utils.pinning_gradients_default import compute_cmd_b as obstacle_term
+from planner.techniques.utils.pinning_gradients_default import gradient as cohesion_term_default
+from planner.techniques.utils import pinning_gradients_others
 
 #%% control systems functions
 # -------------------------
@@ -99,7 +99,7 @@ class Planner(BasePlanner):
  
         # configure gradients for cohesion 
         flocking_options    = ['default','morse','lennard_jones','gromacs_soft_core']  # note: default is olfati-saber
-        gradients_config    = cfg.get_config(config, 'planner.techniques.gradients')
+        gradients_config    = pinning_config['gradients']     # parameters for the non-default cohesion functions
         gradient_funcs      = pinning_gradients_others.create_gradient_functions(gradients_config)
         self.cohesion_list  = {}
         self.cohesion_list['default']           = cohesion_term_default

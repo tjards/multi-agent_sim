@@ -24,9 +24,5 @@
         "plot_results":              {"type": "bool"},
         "animate_results":           {"type": "bool"},
         "experimental_save":         {"type": "bool"}
-    },
-    "requires": {
-        "lemniscates":          ["encirclement"],
-        "pinning_lattice":      ["gradients"]
     }
 }

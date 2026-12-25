@@ -35,7 +35,9 @@ class BasePlanner(ABC):
     # name to show in plots and animations (None defaults to the filename)
     label                   = None
     # supported dimensions (2D, 3D, or both)
-    supported_dimens    = (2, 3)
+    supported_dimens        = (2, 3)
+    # requirements (i.e., other things that should be in configs/techniques/...)
+    requires                = []
     
     def __init__(self, config, state=None, rng=None, learners=None):
 
