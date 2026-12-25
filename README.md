@@ -11,11 +11,8 @@ An open architecture multi-agent simulator for use by academic researchers. Impl
 - Shepherding
 - Various lattice assembly techniques using pinning control
 
-Agents make decentralized decisions asynchronously based on local information only. There is no global plan. 
+Agents make decentralized decisions asynchronously based on local information only. There is no global plan. Detailed project documentation is generated automatically by an LLM agent after significant updates and pushed [here](./docs/documentation.md). 
 
-Documentation:
-- Detailed project documentation is generated automatically by an LLM agent after significant updates and pushed [here](./docs/documentation.md). 
-- I also maintain rough development notes for myself [here](./docs/devnotes.md).
 
 
 # Project Structure
@@ -106,6 +103,32 @@ python main.py --profile pinning_quad_3d
 ```
 You may also specify custom profiles. For more information on custom profiles, see [docs](./docs/documentation.md#configuration-system). 
 
+# Adding your own strategy
+
+Each swarming strategy is self-contained in `planner/techniques/<name>.py`. The rest of the sim is agnostic to the selected planner and engages with it polymorphically, so long as it follows the steps below. 
+
+### 1. Write the planner logic
+
+The file name is the planner name. The class must be called `Planner` and inherit from `BasePlanner` at `planner/base.py` (well-commented, should be self-explanatory). Note: use `self.rng` for anything random for clean reproducibility. 
+
+### 2. Define the parameters 
+
+Add a config file that defines your parameters at `config/configs/techniques/<name>.json`. Name has to match the planner. 
+
+### 3. Allow your planner 
+
+Add your planner name to the list of allowed strategies under `config/schema.json`. 
+
+### 4. Add your planner to a profile
+
+Create a custom profile `config/profiles/<name>.json`. I recommend just using `config/profiles/default.json` as a template and set your `"strategy": "<name>"`.   
+
+### 5. Run
+
+```bash
+python -m pytest tests -v 
+python main.py --profile <name>
+```
 
 # References 
 

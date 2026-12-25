@@ -28,6 +28,10 @@ import config.config as cfg
 
 class BasePlanner(ABC):
 
+    # =================== #
+    # BASE PARAMETERS     #
+    # =================== #
+
     # does the algorithm require use of a separate obs avoidance technique?
     uses_obstacle_avoidance = False
     # add the target to the obstacle list?
@@ -42,13 +46,20 @@ class BasePlanner(ABC):
     def __init__(self, config, state=None, rng=None, learners=None):
 
         '''
-        Initialize base planner
-        subclasses MUST call super().__init__(config, ...). Example:
+        TEMPLATE:
+            class Planner(BasePlanner):
+            
+                # define base parameters, if different from above 
+                label                   = <my unique label>
 
-            class CustomPlanner(BasePlanner):
-                def __init__(self, config, ...):
-                    super().__init__(config, ...)  # initializes base planner attributes
-   
+                # constructor must be exactly
+                def __init__(self, config_data, state=None, rng=None, learners=None):
+                    super().__init__(config_data, state, rng, learners)
+
+                    # then pull out your configs 
+                    <name>_config = cfg.get_config(config_data, 'planner.techniques.<name>')
+
+                    # then whatever custom things you want to initialize 
 
         '''
 
@@ -88,6 +99,7 @@ class BasePlanner(ABC):
     # ENVIRONMENT METHODS #
     # =================== #
 
+    # assumes full-state feedback, but you can change that in here
     def sense(self, state, targets, trajectory, centroid, obstacles, walls, headings=None):
 
         self.state      = state
@@ -102,6 +114,7 @@ class BasePlanner(ABC):
     # MANDATORY METHODS #
     # ================= #
 
+    # this is the only method you have to define yourself
     @abstractmethod
     def compute_cmd(self, index):
         """
@@ -109,6 +122,12 @@ class BasePlanner(ABC):
         Note that states... etc are all self.vars (above) in the planner
         Args:
             index: Agent index to compute command for 
+        
+        This is where you add your unique logic 
+
+        It may be useful to separate trajectory generation (below) 
+        from control (here) but this is not required.
+        
         """
         pass
 
@@ -126,19 +145,13 @@ class BasePlanner(ABC):
     def check_config(config):
         return []
 
-
     # we can differentiate between updating the trajectory (states) and producing commands (accelerations)
     def update_trajectory(self, Trajectory, state, targets, t, i):
-
-        '''
-         Currently in trajectory.py, but, given dependencies, it might make more sense to have it here
-        '''
 
         # defaults to just copy targets, but can be overridden by other planners
         Trajectory.trajectory = targets.copy() 
 
-        #example: encirclement/lemni also adjusts trajectory.lemni and trajectory.sorted_neighs
-
+        #example: encirclement/lemni adjust the trajectory first, then compute_cmd
 
     # update the interaction and connection graphs (if required)
     def update_graphs(self, A_interaction, A_connectivity):
